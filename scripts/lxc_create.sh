@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Name: lxc_create.sh
-# Description: Automate Proxmox LXC creation and post-setup.
+# Description: Automate Proxmox LXC creation and bootstrap via pvectl.
 # Author: Antigravity CLI
-# Date: 2026-03-21
-# Version: 1.0.0
+# Date: 2026-12-06
+# Version: 2.0.0
 
 set -e
 set -o pipefail
@@ -14,6 +14,8 @@ RED='\033[38;2;243;139;168m'
 GREEN='\033[38;2;166;227;161m'
 YELLOW='\033[38;2;249;226;175m'
 RESET='\033[0m'
+
+DEFAULT_PASSWORD_CMD="pass show proxmox/lxc-default-password"
 
 function log() {
   local level=$1
@@ -36,93 +38,81 @@ function get_nodes() {
   echo "${nodes:-pve01 pve03 pve04}"
 }
 
-function detect_arch() {
+function populate_pvectl_cmd() {
   local node=$1
-  case "$node" in
-    "pve01"|"pve03") echo "x86_64" ;;
-    "pve04") echo "aarch64" ;;
-    *) echo "unknown" ;;
-  esac
-}
-
-function generate_command() {
-  local vmid=$1
   local hostname=$2
-  local template=$3
-  local bridge=$4
-  local ip=$5
-  local gw=$6
-  echo "pct create $vmid $template --hostname=$hostname --net0 name=eth0,bridge=$bridge,ip=$ip,gw=$gw,ip6=slaac --features nesting=1 --unprivileged 0"
+  local vmid=${3:-}
+  local template=${4:-}
+  local bridge=${5:-}
+  local ip=${6:-}
+  local gw=${7:-}
+  local packages=${8:-}
+  local dry_run=${9:-false}
+
+  PVECTL_CMD=(
+    pvectl -n "$node" ct create "$hostname"
+    --bootstrap
+    --password-cmd "$DEFAULT_PASSWORD_CMD"
+  )
+
+  if [[ -n "$vmid" ]]; then PVECTL_CMD+=(--vmid "$vmid"); fi
+  if [[ -n "$template" ]]; then PVECTL_CMD+=(--template "$template"); fi
+  if [[ -n "$bridge" ]]; then PVECTL_CMD+=(--bridge "$bridge"); fi
+
+  if [[ -z "$ip" || "$ip" == "dhcp" ]]; then
+    PVECTL_CMD+=(--pin-dhcp)
+  else
+    PVECTL_CMD+=(--ip "$ip")
+    if [[ -n "$gw" ]]; then PVECTL_CMD+=(--gw "$gw"); fi
+  fi
+
+  if [[ -n "$packages" ]]; then PVECTL_CMD+=(--packages "$packages"); fi
+  if [[ "$dry_run" == "true" ]]; then PVECTL_CMD+=(--dry-run); fi
 }
 
-function generate_setup() {
-  local vmid=$1
-  echo "pct exec $vmid -- apt update"
-  echo "pct exec $vmid -- apt upgrade -y"
-  echo "pct exec $vmid -- apt install -y curl vim git htop sudo openssh-server syncthing"
-  echo "pct exec $vmid -- apt purge -y cloud-init"
-  echo "pct exec $vmid -- sed -i 's/^#PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config"
-  echo "pct exec $vmid -- sed -i 's/^#PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config"
-  echo "pct exec $vmid -- systemctl enable syncthing@root"
-  echo "pct exec $vmid -- systemctl start syncthing@root"
-  echo "pct exec $vmid -- systemctl restart ssh"
-  echo "# To get Syncthing Device ID, run:"
-  echo "pct exec $vmid -- syncthing --device-id"
+function build_pvectl_cmd() {
+  populate_pvectl_cmd "$@"
+  printf '%q ' "${PVECTL_CMD[@]}"
+  printf '\n'
 }
 
 function interactive_create() {
-  log "INFO" "Interactive LXC Creation"
-  
-  local nodes=$(get_nodes)
+  log "INFO" "Interactive LXC Creation (via pvectl)"
+
+  local nodes
+  nodes=$(get_nodes)
   echo "Available nodes: $nodes"
-  read -p "Select node: " node
-  
-  local arch=$(detect_arch "$node")
-  log "INFO" "Detected architecture for $node: $arch"
-  
-  read -p "Enter VMID: " vmid
-  read -p "Enter Hostname: " hostname
-  
-  # Default template based on arch
-  local template="debian-12-standard_12.0-1_amd64.tar.zst"
-  if [ "$arch" == "aarch64" ]; then
-    template="debian-12-standard_12.0-1_arm64.tar.zst"
-  fi
-  read -p "Template [$template]: " input_template
-  template=${input_template:-$template}
-  
-  read -p "Bridge [vmbr0]: " bridge
+
+  local node hostname vmid template bridge ip gw="" packages dry_run_ans dry_run="false"
+  read -rp "Select node: " node
+  read -rp "Enter Hostname: " hostname
+  read -rp "Enter VMID [auto]: " vmid
+  read -rp "Template [auto latest debian-13-standard]: " template
+  read -rp "Bridge [vmbr0]: " bridge
   bridge=${bridge:-vmbr0}
-  
-  read -p "IP (e.g., 192.168.1.10/24): " ip
-  read -p "Gateway: " gw
-  
-  local password=$(pass show default-lxc-password)
-  
-  local cmd=$(generate_command "$vmid" "$hostname" "$template" "$bridge" "$ip" "$gw")
-  log "INFO" "Creation command: $cmd"
-  
-  # In a real environment, we'd execute:
-  # $cmd --password "$password"
-  
-  local setup_cmds=$(generate_setup "$vmid")
-  log "INFO" "Post-setup commands generated."
-  # In a real environment, we'd execute setup_cmds
+  read -rp "IP (CIDR or 'dhcp' to pin DHCP lease) [dhcp]: " ip
+  ip=${ip:-dhcp}
+  if [[ "$ip" != "dhcp" ]]; then
+    read -rp "Gateway [none]: " gw
+  fi
+  read -rp "Extra packages [default bootstrap]: " packages
+  read -rp "Dry run first? [y/N]: " dry_run_ans
+  if [[ "$dry_run_ans" =~ ^[Yy]$ ]]; then
+    dry_run="true"
+  fi
+
+  populate_pvectl_cmd "$node" "$hostname" "$vmid" "$template" "$bridge" "$ip" "$gw" "$packages" "$dry_run"
+  log "INFO" "Running: ${PVECTL_CMD[*]}"
+  "${PVECTL_CMD[@]}"
 }
 
 function main() {
-  case "$1" in
+  case "${1:-}" in
     "--list-nodes")
       get_nodes | tr ' ' '\n'
       ;;
-    "--detect-arch")
-      detect_arch "$2"
-      ;;
-    "--generate-command")
-      generate_command "$2" "$3" "$4" "$5" "$6" "$7"
-      ;;
-    "--generate-setup")
-      generate_setup "$2"
+    "--print-cmd")
+      build_pvectl_cmd "${2:-}" "${3:-}" "" "" "vmbr0" "${4:-dhcp}" "${5:-}" "" "false"
       ;;
     *)
       interactive_create

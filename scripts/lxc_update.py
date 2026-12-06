@@ -126,34 +126,22 @@ def get_update_script_path(app_name: str) -> str:
 
 
 def build_pvectl_exec_cmd(
-    node: str, vmid: int, inner_cmd: List[str]
+    node: str,
+    vmid: int,
+    inner_cmd: List[str],
+    *,
+    stream: bool = False,
+    timeout: Optional[int] = None,
 ) -> List[str]:
     """Construct `pvectl exec` command list."""
-    return [
-        "pvectl",
-        "-n",
-        node,
-        "exec",
-        str(vmid),
-        "--",
-        *inner_cmd,
-    ]
-
-
-# ponytail: pvectl exec buffers stdout until exit and enforces finite timeout; switch once pvectl exec --stream lands
-def build_pct_exec_cmd(
-    node: str, vmid: int, inner_cmd: List[str]
-) -> List[str]:
-    """Construct full SSH pct exec command list."""
-    return [
-        "ssh",
-        node,
-        "pct",
-        "exec",
-        str(vmid),
-        "--",
-        *inner_cmd,
-    ]
+    cmd = ["pvectl", "-n", node]
+    if timeout is not None:
+        cmd.extend(["-t", str(timeout)])
+    cmd.append("exec")
+    if stream:
+        cmd.append("--stream")
+    cmd.extend([str(vmid), "--", *inner_cmd])
+    return cmd
 
 
 def update_lxc(
@@ -207,7 +195,7 @@ def update_lxc(
     if version:
         exec_args.extend(["-v", version])
 
-    update_cmd = build_pct_exec_cmd(node, vmid, exec_args)
+    update_cmd = build_pvectl_exec_cmd(node, vmid, exec_args, stream=True, timeout=0)
 
     if dry_run:
         log_info(f"[DRY-RUN] Would execute: {' '.join(update_cmd)}")

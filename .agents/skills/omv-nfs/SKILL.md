@@ -43,17 +43,17 @@ rtk uv run python scripts/omv_nfs.py --fix
 ## Manual Recovery Steps (if needed without script)
 1. Verify USB visibility on Proxmox host:
    ```bash
-   ssh pve01 "lsusb | grep 0bc2:ab31"
+   pvectl node exec pve01 -- lsusb | grep 0bc2:ab31
    ```
 2. If attached to host but missing in VM, attach USB passthrough:
    ```bash
-   ssh pve01 "qm set 100 -usb0 host=0bc2:ab31"
+   pvectl -n pve01 vm set 100 usb0=host=0bc2:ab31
    ```
 3. Inside OMV guest, remount filesystems:
    ```bash
-   ssh omv "mount -a"
+   pvectl -n pve01 exec omv -- mount -a
    ```
 4. Start NFS server and verify exports:
    ```bash
-   ssh omv "systemctl start nfs-server && exportfs -v"
+   pvectl -n pve01 exec omv -- bash -c 'systemctl start nfs-server && exportfs -v'
    ```

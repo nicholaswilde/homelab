@@ -51,22 +51,15 @@ def log_error(msg: str) -> None:
     print(f"{RED}ERROR{RESET}: {msg}")
 
 
-def run_ssh(host: str, cmd: str, timeout: int = 10) -> Tuple[int, str, str]:
-    """Execute command over SSH with strict timeouts."""
+def run_pvectl(args: List[str], timeout: int = 15) -> Tuple[int, str, str]:
+    """Execute pvectl subcommand with strict timeouts."""
     try:
         proc = subprocess.run(
-            [
-                "ssh",
-                "-o",
-                "BatchMode=yes",
-                "-o",
-                f"ConnectTimeout={timeout}",
-                host,
-                cmd,
-            ],
+            ["pvectl", "-t", str(timeout), *args],
             capture_output=True,
             text=True,
             timeout=timeout + 5,
+            check=False,
         )
         return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
     except subprocess.TimeoutExpired:
@@ -112,41 +105,57 @@ def check_status(
         "healthy": False,
     }
 
-    # 1. Check Proxmox Host
-    pve_cmd = (
-        f"qm status {vmid} 2>/dev/null; "
-        f"echo '---'; "
-        f"lsusb | grep -i '{usb_id}' 2>/dev/null; "
-        f"echo '---'; "
-        f"qm config {vmid} | grep -i '{usb_id}' 2>/dev/null"
-    )
-    rc, stdout, _ = run_ssh(pve_node, pve_cmd)
-    if rc == 0:
-        status["pve"]["reachable"] = True
-        parts = [p.strip() for p in stdout.split("---")]
-        if len(parts) >= 1 and "status: running" in parts[0]:
-            status["pve"]["vm_running"] = True
-        if len(parts) >= 2 and usb_id.lower() in parts[1].lower():
-            status["pve"]["host_usb_detected"] = True
-        if len(parts) >= 3 and usb_id.lower() in parts[2].lower():
-            status["pve"]["vm_passthrough_configured"] = True
+    guest_target = str(vmid) if omv_host == DEFAULT_OMV_HOST else omv_host
 
-    # 2. Check OMV Guest VM
-    bind_checks = " && ".join([f"mountpoint -q {bm}" for bm in bind_mounts])
+    # 1. Check Proxmox Host & VM via pvectl API/node exec
+    rc_st, out_st, _ = run_pvectl(["-n", pve_node, "vm", "status", str(vmid), "-o", "json"])
+    if rc_st == 0 and out_st:
+        status["pve"]["reachable"] = True
+        try:
+            vm_st = json.loads(out_st)
+            status["pve"]["vm_running"] = str(vm_st.get("status", "")).lower() == "running"
+        except json.JSONDecodeError:
+            pass
+
+    rc_cfg, out_cfg, _ = run_pvectl(["-n", pve_node, "vm", "config", str(vmid), "-o", "json"])
+    if rc_cfg == 0 and out_cfg:
+        status["pve"]["reachable"] = True
+        try:
+            vm_cfg = json.loads(out_cfg)
+            status["pve"]["vm_passthrough_configured"] = any(
+                usb_id.lower() in str(val).lower()
+                for key, val in vm_cfg.items()
+                if key.startswith("usb")
+            )
+        except json.JSONDecodeError:
+            pass
+
+    rc_usb, out_usb, _ = run_pvectl(["node", "exec", pve_node, "--", "lsusb"])
+    if rc_usb == 0:
+        status["pve"]["reachable"] = True
+        status["pve"]["host_usb_detected"] = usb_id.lower() in out_usb.lower()
+
+    # 2. Check OMV Guest VM in one pvectl exec call
+    bind_script = "; ".join(
+        f"mountpoint -q '{bm}' && echo '{bm}=1' || echo '{bm}=0'"
+        for bm in bind_mounts
+    )
     omv_cmd = (
         f"lsusb | grep -i '{usb_id}' 2>/dev/null; "
         f"echo '---'; "
         f"lsblk -o UUID | grep -i '{disk_uuid}' 2>/dev/null; "
         f"echo '---'; "
-        f"mountpoint -q {base_mount} && echo 'mounted' || echo 'unmounted'; "
+        f"mountpoint -q '{base_mount}' && echo 'mounted' || echo 'unmounted'; "
         f"echo '---'; "
         f"systemctl is-active nfs-server 2>/dev/null; "
         f"echo '---'; "
         f"ss -tulpn | grep -q ':2049 ' && echo 'listening' || echo 'down'; "
         f"echo '---'; "
-        f"exportfs -v 2>/dev/null"
+        f"exportfs -v 2>/dev/null; "
+        f"echo '---'; "
+        f"{bind_script}"
     )
-    rc, stdout, _ = run_ssh(omv_host, omv_cmd)
+    rc, stdout, _ = run_pvectl(["-n", pve_node, "exec", guest_target, "--", "sh", "-c", omv_cmd])
     if rc == 0:
         status["omv"]["reachable"] = True
         parts = [p.strip() for p in stdout.split("---")]
@@ -165,15 +174,17 @@ def check_status(
                 exp.strip() for exp in parts[5].splitlines() if exp.strip()
             ]
 
-        # Check each bind mount individually
-        all_bm = True
+        bm_states: Dict[str, bool] = {}
+        if len(parts) >= 7 and parts[6]:
+            for line in parts[6].splitlines():
+                if "=" in line:
+                    bm_path, bm_val = line.rsplit("=", 1)
+                    bm_states[bm_path.strip()] = bm_val.strip() == "1"
         for bm in bind_mounts:
-            rc_bm, _, _ = run_ssh(omv_host, f"mountpoint -q {bm}")
-            is_mounted = rc_bm == 0
-            status["omv"]["bind_mounts"][bm] = is_mounted
-            if not is_mounted:
-                all_bm = False
-        status["omv"]["all_bind_mounts_ok"] = all_bm
+            status["omv"]["bind_mounts"][bm] = bm_states.get(bm, False)
+        status["omv"]["all_bind_mounts_ok"] = all(
+            status["omv"]["bind_mounts"].values()
+        )
 
     # Evaluate Overall Health
     status["healthy"] = (
@@ -202,12 +213,14 @@ def fix_omv(
     if status_before is None:
         status_before = check_status(omv_host=omv_host, pve_node=pve_node, vmid=vmid, usb_id=usb_id)
 
+    guest_target = str(vmid) if omv_host == DEFAULT_OMV_HOST else omv_host
+
     # 1. Hotplug USB on PVE host if detected on PVE but missing in OMV
     pve_info = status_before["pve"]
     omv_info = status_before["omv"]
     if pve_info.get("host_usb_detected") and not omv_info.get("usb_detected"):
         log_info(f"USB drive detected on {pve_node} but missing in VM {vmid}. Applying USB passthrough...")
-        rc, _, stderr = run_ssh(pve_node, f"qm set {vmid} -usb0 host={usb_id}")
+        rc, _, stderr = run_pvectl(["-n", pve_node, "vm", "set", str(vmid), f"usb0=host={usb_id}"])
         if rc == 0:
             actions_taken.append(f"Hotplugged USB {usb_id} into VM {vmid} via {pve_node}")
         else:
@@ -216,7 +229,7 @@ def fix_omv(
     # 2. Remount all fstab filesystems on OMV (base partition + bind mounts)
     if not (omv_info.get("base_mounted") and omv_info.get("all_bind_mounts_ok")):
         log_info("Remounting filesystems on OMV (`mount -a`)...")
-        rc, _, stderr = run_ssh(omv_host, "mount -a")
+        rc, _, stderr = run_pvectl(["-n", pve_node, "exec", guest_target, "--", "mount", "-a"])
         if rc == 0:
             actions_taken.append("Executed `mount -a` to mount storage and /export bind paths")
         else:
@@ -224,7 +237,9 @@ def fix_omv(
 
     # 3. Start or restart NFS service
     log_info("Starting NFS server service on OMV...")
-    rc, _, stderr = run_ssh(omv_host, "systemctl restart nfs-server")
+    rc, _, stderr = run_pvectl(
+        ["-n", pve_node, "exec", guest_target, "--", "systemctl", "restart", "nfs-server"]
+    )
     if rc == 0:
         actions_taken.append("Restarted `nfs-server.service`")
     else:
@@ -285,7 +300,7 @@ def main() -> int:
     parser.add_argument(
         "--host",
         default=DEFAULT_OMV_HOST,
-        help=f"OMV SSH host (default: {DEFAULT_OMV_HOST})",
+        help=f"OMV guest target override (default: {DEFAULT_OMV_HOST} -> VMID)",
     )
     parser.add_argument(
         "--pve-node",

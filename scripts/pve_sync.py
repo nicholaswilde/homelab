@@ -46,14 +46,29 @@ def check_traefik_consistency():
         log_error(f"Local Traefik config dir not found: {local_conf_dir}")
         return
 
-    local_files = sorted([f.name for f in local_conf_dir.glob("*.yaml")])
+    local_files = sorted(f.name for f in local_conf_dir.glob("*.yaml"))
     log_info(f"Found {len(local_files)} configuration files in repository.")
-    
-    # In a real scenario, we would SSH to nodes and check /etc/traefik/conf.d/
-    # For now, we'll just announce the check is pending manual verification or 
-    # more advanced tooling.
-    log_info("Consistency check against Proxmox nodes (pve01, pve03, pve04) requires SSH access.")
-    log_success("Traefik configuration check complete (Repository scan).")
+
+    remote_out = run_command(
+        ["pvectl", "exec", "traefik", "--", "ls", "-1", "/etc/traefik/conf.d/"]
+    )
+    if remote_out is None:
+        log_warn("Could not list /etc/traefik/conf.d/ on traefik via pvectl.")
+        return
+
+    remote_files = sorted(
+        line.strip()
+        for line in remote_out.splitlines()
+        if line.strip().endswith(".yaml")
+    )
+    missing_remote = sorted(set(local_files) - set(remote_files))
+    extra_remote = sorted(set(remote_files) - set(local_files))
+    if missing_remote:
+        log_warn(f"Missing on traefik container: {', '.join(missing_remote)}")
+    if extra_remote:
+        log_warn(f"Extra on traefik container: {', '.join(extra_remote)}")
+    if not missing_remote and not extra_remote:
+        log_success("Traefik configuration check complete (local and remote match).")
 
 def check_adguard_rewrites():
     log_info("Checking AdGuard Home DNS rewrites consistency...")

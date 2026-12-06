@@ -10,7 +10,6 @@ from unittest.mock import patch
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from lxc_update import (
-    build_pct_exec_cmd,
     build_pvectl_exec_cmd,
     find_lxc_container,
     get_update_script_path,
@@ -69,14 +68,19 @@ def test_build_pvectl_exec_cmd():
     assert cmd == ["pvectl", "-n", "pve04", "exec", "136", "--", "git", "-C", "/repo", "pull"]
 
 
-def test_build_pct_exec_cmd():
-    """Verify pct exec SSH command structure."""
-    cmd = build_pct_exec_cmd("pve04", 136, ["bash", "/path/to/update.sh", "-v", "32.0.2"])
-    expected = [
-        "ssh",
+def test_build_pvectl_exec_cmd_stream_no_timeout():
+    """Verify streaming pvectl exec command with timeout disabled."""
+    cmd = build_pvectl_exec_cmd(
+        "pve04", 136, ["bash", "/path/to/update.sh", "-v", "32.0.2"], stream=True, timeout=0
+    )
+    assert cmd == [
+        "pvectl",
+        "-n",
         "pve04",
-        "pct",
+        "-t",
+        "0",
         "exec",
+        "--stream",
         "136",
         "--",
         "bash",
@@ -84,7 +88,34 @@ def test_build_pct_exec_cmd():
         "-v",
         "32.0.2",
     ]
-    assert cmd == expected
+
+
+@patch("subprocess.run")
+@patch("lxc_update.find_lxc_container")
+def test_update_lxc_executes_streaming_pvectl(mock_find, mock_run):
+    """Verify update_lxc runs streaming pvectl exec command."""
+    mock_find.return_value = ("pve04", 136, "drawio", "running")
+    mock_run.return_value = subprocess.CompletedProcess(
+        args=["pvectl"], returncode=0, stdout="", stderr=""
+    )
+    result = update_lxc("drawio", version="32.0.2", pull=False, dry_run=False)
+    assert result is True
+    mock_run.assert_called_once()
+    assert mock_run.call_args.args[0] == [
+        "pvectl",
+        "-n",
+        "pve04",
+        "-t",
+        "0",
+        "exec",
+        "--stream",
+        "136",
+        "--",
+        "bash",
+        "/root/git/nicholaswilde/homelab/lxc/drawio/update.sh",
+        "-v",
+        "32.0.2",
+    ]
 
 
 @patch("lxc_update.list_lxc_containers")

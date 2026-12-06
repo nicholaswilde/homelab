@@ -1,59 +1,47 @@
-import pytest
-import subprocess
-import os
+"""Unit tests for scripts/lxc_create.sh."""
 
-# Mock pvesh output for nodes
-PVESH_NODES_MOCK = """[
-  {"node":"pve01","status":"online"},
-  {"node":"pve03","status":"online"},
-  {"node":"pve04","status":"online"}
-]"""
+import os
+import subprocess
 
 SCRIPT_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "lxc_create.sh"))
 
-def test_node_selection():
-    # This is a placeholder for a test that will fail until implemented
-    # We want to verify that the script can list nodes and allow selection
-    script_path = SCRIPT_PATH
-    
-    # We expect the script to prompt for a node if none is provided
-    # For TDD, we'll implement a simple check for node listing first
-def test_arch_detection():
-    script_path = SCRIPT_PATH
-    
-    # Check for x86_64 node
-    result_x86 = subprocess.run([script_path, "--detect-arch", "pve01"], capture_output=True, text=True)
-    assert "x86_64" in result_x86.stdout
-    
-def test_command_generation():
-    script_path = SCRIPT_PATH
-    
-    # Test for standard x86_64 LXC creation command
-    # Arguments: --generate-command <vmid> <hostname> <template> <bridge> <ip> <gw>
-    # In main(), --generate-command calls generate_command "$2" "$3" "$4" "$5" "$6" "$7"
-    # Actually main() says: "--generate-command") generate_command "$2" "$3" "$4" "$5" "$6" "$7"
-    # Wait, let me re-read main.
-    # main() { case "$1" in ... "--generate-command") generate_command "$2" "$3" "$4" "$5" "$6" "$7" ... }
-    # So $2 is vmid, $3 is hostname, etc.
-    args = ["--generate-command", "100", "test-lxc", "debian-12-standard_12.0-1_amd64.tar.zst", "vmbr0", "192.168.1.10/24", "192.168.1.1"]
-    result = subprocess.run([script_path] + args, capture_output=True, text=True)
-    
-    assert "pct create 100" in result.stdout
-    assert "test-lxc" in result.stdout
-    assert "debian-12-standard_12.0-1_amd64.tar.zst" in result.stdout
-    assert "ip6=slaac" in result.stdout
-    assert "--features nesting=1" in result.stdout
-def test_post_setup_commands():
-    script_path = SCRIPT_PATH
-    
-    # Test for post-setup command generation
-    # Argument: --generate-setup <vmid>
-    args = ["--generate-setup", "100"]
-    result = subprocess.run([script_path] + args, capture_output=True, text=True)
-    
-    # Check for core commands we expect in the post-setup
-    assert "pct exec 100 -- apt update" in result.stdout
-    assert "pct exec 100 -- apt upgrade -y" in result.stdout
-    assert "pct exec 100 -- apt install -y curl vim git htop sudo openssh-server syncthing" in result.stdout
-    assert "pct exec 100 -- systemctl enable syncthing@root" in result.stdout
-    assert "pct exec 100 -- systemctl restart ssh" in result.stdout
+
+def test_list_nodes():
+    """Verify --list-nodes outputs one node name per line."""
+    result = subprocess.run([SCRIPT_PATH, "--list-nodes"], capture_output=True, text=True)
+    assert result.returncode == 0
+    nodes = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    assert len(nodes) >= 1
+    assert all(" " not in n for n in nodes)
+
+
+def test_print_cmd_pin_dhcp():
+    """Verify --print-cmd generates pvectl ct create with --pin-dhcp and --bootstrap."""
+    result = subprocess.run(
+        [SCRIPT_PATH, "--print-cmd", "pve03", "test-lxc"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    out = result.stdout
+    assert "pvectl -n pve03 ct create test-lxc" in out
+    assert "--bootstrap" in out
+    assert "--pin-dhcp" in out
+    assert "--password-cmd" in out
+    assert "proxmox/lxc-default-password" in out
+    assert "--bridge vmbr0" in out
+
+
+def test_print_cmd_static_ip():
+    """Verify --print-cmd generates pvectl ct create with static --ip and --gw."""
+    result = subprocess.run(
+        [SCRIPT_PATH, "--print-cmd", "pve04", "test-lxc", "192.168.1.10/24", "192.168.1.1"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    out = result.stdout
+    assert "pvectl -n pve04 ct create test-lxc" in out
+    assert "--ip 192.168.1.10/24" in out
+    assert "--gw 192.168.1.1" in out
+    assert "--pin-dhcp" not in out

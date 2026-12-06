@@ -1,6 +1,7 @@
 """Unit tests for scripts/lxc_webhook.py."""
 
 import json
+from pathlib import Path
 import subprocess
 from unittest.mock import MagicMock, patch
 
@@ -9,6 +10,7 @@ from lxc_webhook import (
     generate_hooks_json,
     generate_service_unit,
     get_container_ip,
+    run_pvectl_push,
     scaffold_taskfile_targets,
     scaffold_webhook_files,
     trigger_webhook_test,
@@ -94,14 +96,50 @@ def test_get_container_ip(mock_run):
     assert mock_run.call_args.args[0] == ["pvectl", "-n", "pve04", "ip", "136", "-o", "plain"]
 
 
-@patch("lxc_webhook.run_ssh_command")
+@patch("subprocess.run")
+def test_run_pvectl_push(mock_run):
+    """Test pvectl push command construction with and without mode."""
+    mock_run.return_value = subprocess.CompletedProcess(
+        args=["pvectl"], returncode=0, stdout="", stderr=""
+    )
+    rc, _, _ = run_pvectl_push(
+        "pve04", 136, Path("/tmp/update.sh"), "/opt/update.sh", mode="0755"
+    )
+    assert rc == 0
+    assert mock_run.call_args.args[0] == [
+        "pvectl",
+        "-n",
+        "pve04",
+        "-t",
+        "30",
+        "push",
+        "-m",
+        "0755",
+        "/tmp/update.sh",
+        "136:/opt/update.sh",
+    ]
+
+    run_pvectl_push("pve04", 136, Path("/tmp/hooks.json"), "/opt/hooks.json")
+    assert mock_run.call_args.args[0] == [
+        "pvectl",
+        "-n",
+        "pve04",
+        "-t",
+        "30",
+        "push",
+        "/tmp/hooks.json",
+        "136:/opt/hooks.json",
+    ]
+
+
+@patch("lxc_webhook.run_pvectl_push")
 @patch("lxc_webhook.run_pvectl_exec")
 @patch("lxc_webhook.find_lxc_container")
-def test_deploy_webhook_service(mock_find, mock_pvectl, mock_ssh):
+def test_deploy_webhook_service(mock_find, mock_pvectl, mock_push):
     """Test deploying webhook service to running container."""
     mock_find.return_value = ("pve04", 136, "drawio", "running")
     mock_pvectl.return_value = (0, "active\n", "")
-    mock_ssh.return_value = (0, "", "")
+    mock_push.return_value = (0, "", "")
     ok = deploy_webhook_service("drawio", node="pve04")
     assert ok is True
 

@@ -21,6 +21,10 @@ Removes a service's Traefik configuration, DNS rewrites, and dashboard entry, th
    - **Traefik:** Delete `pve/traefik/conf.d/<name>.yaml` (if it exists).
    - **Dashboard:** Use `scripts/dashboard_remove.py <name>` to remove the entry from the homepage.
    - **DNS:** Use `mcp_adguardhome_manage_dns` with `action: remove_rewrite` to delete the rewrite.
+   - **LXC Container (Optional, destructive — confirm with user first):**
+     ```bash
+     pvectl [-n <node>] ct rm <name> --purge --force --wait
+     ```
 
 3. **Synchronization:**
    - Git add, commit, and push the configuration changes.

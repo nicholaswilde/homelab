@@ -192,6 +192,31 @@ tasks:
     cmds:
       - pvectl logs --since 1h --limit 50 {{.CLI_ARGS}}
 
+  pve:cluster:
+    desc: Show Proxmox cluster quorum and member status
+    cmds:
+      - pvectl cluster status
+
+  pve:storage:
+    desc: Inspect active Proxmox storage pools and capacity
+    cmds:
+      - pvectl storage --active
+
+  pve:tasks:
+    desc: List recent failed Proxmox node tasks
+    cmds:
+      - pvectl tasks --errors --limit 20 {{.CLI_ARGS}}
+
+  pve:templates:
+    desc: List available LXC OS templates across Proxmox nodes
+    cmds:
+      - pvectl templates ls {{.CLI_ARGS}}
+
+  pve:templates:refresh:
+    desc: Rebuild and sanitize updated LXC OS template on target node
+    cmds:
+      - pvectl -n {{.NODE | default "pve04"}} templates refresh {{.CLI_ARGS}}
+
   check:apps:
     desc: Check installed vs upstream versions for homelab apps
     cmds:
@@ -202,17 +227,16 @@ tasks:
     silent: true
     cmds:
       - >-
-        out=$(ssh -o ConnectTimeout=5 -o BatchMode=yes omv
-        "apt-cache policy openmediavault" 2>/dev/null)
+        out=$(pvectl -n pve01 -t 5 exec omv -- apt-cache policy openmediavault 2>/dev/null)
         && printf '%s\n' "$out" | awk '
         /Installed:/{i=$2} /Candidate:/{c=$2}
         END{
           if(i && c){
             s=(i==c ? "up-to-date" : "outdated");
-            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tssh omv omv-upgrade\n", i, c, s
+            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tpvectl -n pve01 -t 0 exec --stream omv -- omv-upgrade\n", i, c, s
           }
         }'
-        || printf 'openmediavault\tvms\tomv\t-\t-\terror\tssh unreachable\n'
+        || printf 'openmediavault\tvms\tomv\t-\t-\terror\tpvectl exec failed\n'
 
   check:outdated:
     desc: Low-token batch check for outdated LXC apps and Proxmox VMs
@@ -220,15 +244,14 @@ tasks:
     cmds:
       - relwatch check --group apps --outdated-only --output plain
       - >-
-        out=$(ssh -o ConnectTimeout=5 -o BatchMode=yes omv
-        "apt-cache policy openmediavault" 2>/dev/null)
+        out=$(pvectl -n pve01 -t 5 exec omv -- apt-cache policy openmediavault 2>/dev/null)
         && printf '%s\n' "$out" | awk '
         /Installed:/{i=$2} /Candidate:/{c=$2}
         END{
           if(i && c && i!=c)
-            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tssh omv omv-upgrade\n", i, c
+            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tpvectl -n pve01 -t 0 exec --stream omv -- omv-upgrade\n", i, c
         }'
-        || printf 'openmediavault\tvms\tomv\t-\t-\terror\tssh unreachable\n'
+        || printf 'openmediavault\tvms\tomv\t-\t-\terror\tpvectl exec failed\n'
 
   check:tools:
     desc: Check installed vs upstream versions for local developer tools

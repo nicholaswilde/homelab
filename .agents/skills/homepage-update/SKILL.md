@@ -1,6 +1,6 @@
 ---
 name: homepage-update
-description: Update the Homepage dashboard by syncing configuration changes via SSH and restarting the service.
+description: Update the Homepage dashboard by syncing configuration changes via pvectl and restarting the service.
 ---
 
 # /homepage update
@@ -23,4 +23,5 @@ Syncs the `homepage` dashboard configuration via `pvectl` and restarts the servi
    - **Command:** `pvectl -n pve04 exec homepage -- systemctl restart homepage`
 
 4. **Verify:**
+   - **Command:** `pvectl -n pve04 exec homepage -- systemctl is-active homepage`
    - Announce: "Homepage configuration synced and service restarted."

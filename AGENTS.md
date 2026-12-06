@@ -149,12 +149,14 @@ When configuring or modifying network settings on an OpenMediaVault (OMV) system
 
 ## Proxmox CLI (`pvectl`)
 Global config lives at `~/.config/pvectl/config.toml` (`pve01`, `pve03`, `pve04`). Prefer `pvectl` over raw `ssh root@pve* "pct ..."` or Proxmox MCP polling:
-- `pvectl ls [--type node|lxc|vm] [-o json|plain]` — list nodes and guests across cluster/standalone nodes
-- `pvectl [-n <node>] exec <target> -- <cmd...>` — run command inside LXC/VM (`-n` disambiguates duplicate names like `homepage`)
-- `pvectl [-n <node>] ip <target> -o plain` — resolve primary IP
-- `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]` — always pass `--since`
-- `pvectl wake pve03 --wait` — Wake-on-LAN via `pve01` relay and wait for readiness
-- `pvectl doctor` — verify API tokens, TLS, and SSH connectivity
+- `pvectl ls [--type node|lxc|vm] [--status running|stopped] [-o json|plain]` — list nodes and guests
+- `pvectl [-n <node>] [-t 0] exec [--stream] [--stdin] [--running] [--fuzzy] <target> -- <cmd...>` — run command inside LXC/VM (`-t 0` disables timeout for long builds; `-n` disambiguates duplicate names like `homepage`)
+- `pvectl [-n <node>] push [-m 0755] <local> <target>:<remote>` / `pull <target>:<remote> <local>` — copy files to/from LXC/VM
+- `pvectl node exec <node> [--stream] -- <cmd...>` — run command directly on Proxmox host node
+- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct rm --purge --force`)
+- `pvectl [-n <node>] vm <start|stop|shutdown|restart|status|config|set|clone|rm>` — QEMU VM lifecycle and config
+- `pvectl cluster status`, `pvectl storage [--active]`, `pvectl tasks [--errors]`, `pvectl snap <ls|create|rollback|del>`, `pvectl templates <ls|refresh>`
+- `pvectl [-n <node>] ip <target> -o plain`, `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]`, `pvectl wake pve03 --wait`, `pvectl doctor`
 
 ## LXC Application Updates
 When asked to update LXC web applications, run `scripts/lxc_update.py` directly with `rtk` without probing nodes or manual container inspection:

@@ -39,6 +39,10 @@ based on existing templates and project engineering standards.
 5. **Finalize Scaffolding:**
    - If the type is `docker`, ensure `compose.yaml` is present and correctly configured.
    - If the type is `lxc`, ensure `Taskfile.yml` and `update.sh` are present.
+   - Optional LXC container provisioning via `pvectl`:
+     ```bash
+     pvectl -n <node> ct create <app_name> --pin-dhcp --bootstrap --password-cmd "pass show proxmox/lxc-default-password" [--dry-run]
+     ```
 
 6. **Track via GitHub Issue (Optional):**
    - Create a GitHub issue using `gh` piped to `cat`:

@@ -12,7 +12,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import shlex
 import subprocess
 import sys
 from typing import List, Optional, Tuple
@@ -60,24 +59,22 @@ def log_success(msg: str) -> None:
     print(f"{GREEN}SUCC{RESET}: {msg}")
 
 
-def run_ssh_command(
-    node: str, cmd_args: List[str], timeout: int = 15, input_data: Optional[str] = None
+def run_pvectl_push(
+    node: str,
+    vmid: int,
+    local_path: Path,
+    remote_path: str,
+    mode: Optional[str] = None,
+    timeout: int = 30,
 ) -> Tuple[int, str, str]:
-    """Execute command on remote node over SSH and return (exit_code, stdout, stderr)."""
-    quoted_cmd = " ".join(shlex.quote(arg) for arg in cmd_args)
-    full_cmd = [
-        "ssh",
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        f"ConnectTimeout={timeout}",
-        node,
-        quoted_cmd,
-    ]
+    """Upload a local file into an LXC container via `pvectl push`."""
+    full_cmd = ["pvectl", "-n", node, "-t", str(timeout), "push"]
+    if mode:
+        full_cmd.extend(["-m", mode])
+    full_cmd.extend([str(local_path), f"{vmid}:{remote_path}"])
     try:
         proc = subprocess.run(
             full_cmd,
-            input=input_data,
             capture_output=True,
             text=True,
             timeout=timeout + 5,
@@ -312,16 +309,14 @@ def deploy_webhook_service(
     for fname in ["hooks.json", "update.sh", service_filename]:
         local_file = local_app_dir / fname
         if local_file.is_file():
-            content = local_file.read_text(encoding="utf-8")
             remote_target = f"{remote_repo_dir}/{fname}"
-            # ponytail: pvectl exec closes stdin (Stdio::null); switch once pvectl push/cp or exec --stdin lands
-            run_ssh_command(
-                pve_node,
-                ["pct", "exec", str(vmid), "--", "tee", remote_target],
-                input_data=content,
+            mode = "0755" if fname == "update.sh" else None
+            push_ret, _, push_err = run_pvectl_push(
+                pve_node, vmid, local_file, remote_target, mode=mode
             )
-            if fname == "update.sh":
-                run_pvectl_exec(pve_node, vmid, ["chmod", "+x", remote_target])
+            if push_ret != 0:
+                log_error(f"Failed to push {fname} to {ct_name}: {push_err.strip()}")
+                return False
 
     setup_cmd = (
         f"cp {remote_service_file} /etc/systemd/system/ && "

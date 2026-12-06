@@ -62,7 +62,7 @@ Targets container `116` (`changedetection`, `192.168.1.72`) on `pve04`, pulling 
       (`ChromiumCDP`, `FirefoxPlaywright`, `WebKit`), rebuild and install browsers inside container `116`:
 
       ```bash
-      pvectl exec changedetection -- bash -c 'npm run build --prefix /opt/browserless && /opt/browserless/node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit && systemctl restart browserless'
+      pvectl -t 0 exec --stream changedetection -- bash -c 'npm run build --prefix /opt/browserless && /opt/browserless/node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit && systemctl restart browserless'
       ```
 
 4. **Announce Completion:**

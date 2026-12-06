@@ -30,6 +30,9 @@ pvectl wake pve03 --force --wait
 
 # Output structured JSON for automation
 pvectl -o json wake pve03 --check-only
+
+# Verify cluster quorum and votes after wake
+pvectl cluster status
 ```
 
 ## Node Details

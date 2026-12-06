@@ -1,6 +1,6 @@
 ---
 name: traefik-update
-description: Update the Traefik edge router by syncing configuration changes via SSH and restarting the service.
+description: Update the Traefik edge router by syncing configuration changes via pvectl and restarting the service.
 ---
 
 # /traefik update
@@ -23,4 +23,5 @@ Syncs the `traefik` configuration via `pvectl` and restarts the service to apply
    - **Command:** `pvectl exec traefik -- systemctl restart traefik`
 
 4. **Verify:**
+   - **Command:** `pvectl exec traefik -- systemctl is-active traefik`
    - Announce: "Traefik configuration synced and service restarted."
