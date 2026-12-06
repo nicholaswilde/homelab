@@ -1,0 +1,371 @@
+[defaults]
+output = "table"
+concurrency = 8
+timeout_secs = 15
+pve_exec = "ssh-pct"
+cache_ttl_secs = 300
+
+[compose]
+scan_paths = ["docker"]
+ignore_images = ["fluent-bit-16k:*"]
+ignore_paths = ["docker/test-debian-1"]
+
+[groups.apps]
+probe = "pct"
+upgrade_cmd = "uv run python scripts/lxc_update.py {name} --node {node}"
+
+[groups.local]
+probe = "local"
+
+# --- LXC / Homelab Applications ---
+
+[[targets]]
+name = "stirling-pdf"
+group = "apps"
+repo = "Stirling-Tools/Stirling-PDF"
+node = "pve04"
+vmid = 133
+cmd = [
+  "unzip",
+  "-q",
+  "-c",
+  "/opt/Stirling-PDF/Stirling-PDF.jar",
+  "META-INF/MANIFEST.MF",
+]
+regex = 'Implementation-Version:\s*([^\r\n]+)'
+
+[[targets]]
+name = "drawio"
+group = "apps"
+repo = "jgraph/drawio"
+node = "pve04"
+vmid = 136
+cmd = ["cat", "/var/lib/tomcat10/webapps/draw.version"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "changedetection"
+group = "apps"
+repo = "dgtlmoon/changedetection.io"
+node = "pve04"
+vmid = 116
+cmd = ["pipx", "list"]
+regex = 'changedetection-io\s+([0-9.]+)'
+
+[[targets]]
+name = "wallos"
+group = "apps"
+repo = "ellite/Wallos"
+node = "pve03"
+vmid = 116
+cmd = ["cat", "/opt/wallos/includes/version.php"]
+regex = '''version\s*=\s*["']v?([^"']+)["']'''
+
+[[targets]]
+name = "localsend"
+group = "apps"
+repo = "localsend/web"
+upstream = "commit"
+node = "pve04"
+vmid = 103
+cmd = ["git", "-C", "/opt/localsend", "rev-parse", "--short", "HEAD"]
+
+[[targets]]
+name = "homepage"
+group = "apps"
+repo = "gethomepage/homepage"
+node = "pve04"
+vmid = 110
+cmd = ["cat", "/opt/homepage_version.txt"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "convertx"
+group = "apps"
+repo = "C4illin/ConvertX"
+node = "pve04"
+vmid = 105
+cmd = ["docker", "inspect", "convertx", "--format", "{{.Config.Image}}"]
+regex = ':v?([0-9.]+)'
+
+[[targets]]
+name = "reactive-resume"
+group = "apps"
+repo = "reactive-resume/reactive-resume"
+node = "pve04"
+vmid = 134
+cmd = [
+  "docker",
+  "inspect",
+  "reactive_resume-reactive_resume-1",
+  "--format",
+  "{{.Config.Image}}",
+]
+regex = ':v?([0-9.]+)'
+
+[[targets]]
+name = "withoutbg"
+group = "apps"
+repo = "withoutbg/withoutbg"
+node = "pve03"
+vmid = 103
+cmd = ["jq", "-r", ".version", "/opt/withoutbg/apps/web/frontend/package.json"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "gitea"
+group = "apps"
+repo = "go-gitea/gitea"
+node = "pve03"
+vmid = 108
+cmd = ["/usr/local/bin/gitea", "--version"]
+regex = 'gitea version ([0-9.]+)'
+
+[[targets]]
+name = "bentopdf"
+group = "apps"
+repo = "alam00000/bentopdf"
+node = "pve03"
+vmid = 104
+cmd = ["jq", "-r", ".version", "/opt/bentopdf/package.json"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "pocket-id"
+aliases = ["pocketid"]
+group = "apps"
+repo = "pocket-id/pocket-id"
+node = "pve03"
+vmid = 113
+cmd = ["/opt/pocket-id/pocket-id", "version"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "homebox"
+group = "apps"
+repo = "sysadminsmedia/homebox"
+node = "pve03"
+vmid = 106
+cmd = ["cat", "/root/.homebox"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "omni-tools"
+group = "apps"
+repo = "iib0011/omni-tools"
+node = "pve04"
+vmid = 104
+cmd = ["cat", "/opt/omni-tools_version.txt"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "gatus"
+group = "apps"
+repo = "TwiN/gatus"
+node = "pve04"
+vmid = 102
+cmd = ["cat", "/opt/gatus_version.txt"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "rackula"
+group = "apps"
+repo = "RackulaLives/Rackula"
+node = "pve04"
+vmid = 137
+cmd = ["jq", "-r", ".version", "/opt/rackula/package.json"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "vaultwarden"
+group = "apps"
+repo = "dani-garcia/vaultwarden"
+node = "pve03"
+vmid = 112
+cmd = ["/opt/vaultwarden/bin/vaultwarden", "--version"]
+regex = 'Vaultwarden\s+([0-9.]+)'
+
+[[targets]]
+name = "myspeed"
+group = "apps"
+repo = "gnmyt/myspeed"
+node = "pve03"
+vmid = 105
+cmd = ["jq", "-r", ".version", "/opt/myspeed/package.json"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "freshrss"
+group = "apps"
+repo = "FreshRSS/FreshRSS"
+node = "pve03"
+vmid = 110
+cmd = ["grep", "-m1", "FRESHRSS_VERSION", "/opt/freshrss/constants.php"]
+regex = "FRESHRSS_VERSION\\s*=\\s*'([^']+)'"
+
+[[targets]]
+name = "beszel"
+group = "apps"
+repo = "henrygd/beszel"
+node = "pve04"
+vmid = 112
+cmd = ["/opt/beszel/beszel", "-v"]
+regex = 'beszel version\s+([0-9.]+)'
+
+[[targets]]
+name = "aria2"
+group = "apps"
+repo = "aria2/aria2"
+node = "pve03"
+vmid = 109
+cmd = ["aria2c", "-v"]
+regex = 'aria2 version\s+([0-9.]+)'
+
+[[targets]]
+name = "yamtrack"
+group = "apps"
+repo = "FuzzyGrim/Yamtrack"
+node = "pve03"
+vmid = 125
+cmd = ["grep", "-m1", "version", "/opt/yamtrack/pyproject.toml"]
+regex = 'version\s*=\s*"([^"]+)"'
+
+[[targets]]
+name = "solidcraft"
+group = "apps"
+repo = "tangency-labs/solidcraft"
+node = "pve03"
+vmid = 138
+cmd = ["cat", "/srv/solidcraft/version.txt"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "installer"
+group = "apps"
+repo = "jpillora/installer"
+node = "pve04"
+vmid = 107
+cmd = ["/usr/local/bin/installer", "--version"]
+regex = '([0-9.]+)'
+
+[[targets]]
+name = "cyberkeygen"
+group = "apps"
+repo = "karthik558/CyberKeyGen"
+upstream = "commit"
+node = "pve04"
+vmid = 132
+cmd = ["git", "-C", "/opt/cyberkeygen", "rev-parse", "--short", "HEAD"]
+
+[[targets]]
+name = "adguardhome-sync"
+group = "apps"
+probe = "ssh"
+host = "adguard01"
+repo = "bakito/adguardhome-sync"
+cmd = ["/usr/local/bin/adguardhome-sync", "--version"]
+regex = '([0-9.]+)'
+upgrade_cmd = "ssh adguard01 '/home/nicholas/git/nicholaswilde/homelab/pve/adguardhome-sync/update.sh'"
+
+# --- Local Developer Tools ---
+
+[[targets]]
+name = "zensical"
+group = "local"
+repo = "zensical/zensical"
+bin = "zensical"
+upgrade_cmd = "uv tool upgrade zensical"
+
+[[targets]]
+name = "task"
+group = "local"
+repo = "go-task/task"
+bin = "task"
+upgrade_cmd = "brew upgrade go-task"
+
+[[targets]]
+name = "shuck"
+group = "local"
+repo = "ewhauser/shuck"
+bin = "shuck"
+upgrade_cmd = "brew upgrade ewhauser/tap/shuck"
+
+[[targets]]
+name = "uv"
+group = "local"
+repo = "astral-sh/uv"
+bin = "uv"
+upgrade_cmd = "uv self update"
+
+[[targets]]
+name = "ripgrep"
+group = "local"
+repo = "BurntSushi/ripgrep"
+bin = "rg"
+
+[[targets]]
+name = "gh"
+group = "local"
+repo = "cli/cli"
+bin = "gh"
+
+[[targets]]
+name = "tmux"
+group = "local"
+repo = "tmux/tmux"
+bin = "tmux"
+args = ["-V"]
+
+[[targets]]
+name = "lnav"
+group = "local"
+repo = "tstack/lnav"
+bin = "lnav"
+
+[[targets]]
+name = "lychee"
+group = "local"
+repo = "lycheeverse/lychee"
+bin = "lychee"
+
+[[targets]]
+name = "sops"
+group = "local"
+repo = "getsops/sops"
+bin = "sops"
+
+[[targets]]
+name = "age"
+group = "local"
+repo = "FiloSottile/age"
+bin = "age"
+
+[[targets]]
+name = "fzf"
+group = "local"
+repo = "junegunn/fzf"
+bin = "fzf"
+
+[[targets]]
+name = "yq"
+group = "local"
+repo = "mikefarah/yq"
+bin = "yq"
+
+[[targets]]
+name = "jq"
+group = "local"
+repo = "jqlang/jq"
+bin = "jq"
+
+[[targets]]
+name = "bat"
+group = "local"
+repo = "sharkdp/bat"
+bin = "bat"
+
+[[targets]]
+name = "fd"
+group = "local"
+repo = "sharkdp/fd"
+bin = "fd"

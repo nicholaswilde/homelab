@@ -20,7 +20,7 @@ Targets container `116` (`changedetection`, `192.168.1.72`) on `pve04`, pulling 
     - Compare installed vs latest upstream release:
 
       ```bash
-      rtk uv run python scripts/check_app_version.py changedetection
+      relwatch check changedetection
       ```
 
 2. **Run LXC Updater:**
@@ -41,7 +41,7 @@ Targets container `116` (`changedetection`, `192.168.1.72`) on `pve04`, pulling 
       2 minutes. If a caller times out, check whether `update.sh` is still running before re-invoking:
 
       ```bash
-      ssh root@pve04 "pct exec 116 -- pgrep -af 'update.sh|npm|playwright'"
+      pvectl exec changedetection -- pgrep -af 'update.sh|npm|playwright'
       ```
 
 3. **Verify Services & Version:**
@@ -49,20 +49,20 @@ Targets container `116` (`changedetection`, `192.168.1.72`) on `pve04`, pulling 
     - Confirm both `changedetection` and `browserless` are `active`:
 
       ```bash
-      ssh root@pve04 "pct exec 116 -- systemctl is-active changedetection browserless"
+      pvectl exec changedetection -- systemctl is-active changedetection browserless
       ```
 
     - Confirm installed version matches upstream:
 
       ```bash
-      rtk uv run python scripts/check_app_version.py changedetection
+      relwatch check changedetection
       ```
 
     - If `browserless` fails to start due to missing `/opt/browserless/build/index.js` or missing browser binaries
       (`ChromiumCDP`, `FirefoxPlaywright`, `WebKit`), rebuild and install browsers inside container `116`:
 
       ```bash
-      ssh root@pve04 "pct exec 116 -- bash -c 'npm run build --prefix /opt/browserless && /opt/browserless/node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit && systemctl restart browserless'"
+      pvectl exec changedetection -- bash -c 'npm run build --prefix /opt/browserless && /opt/browserless/node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit && systemctl restart browserless'
       ```
 
 4. **Announce Completion:**

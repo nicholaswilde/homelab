@@ -139,8 +139,22 @@ Use `ripwire` CLI (prefixed with `rtk ripwire`) for AST codebase mapping, call g
 When executing Python scripts in this workspace, always use `rtk uv run python <script>` instead of just `python` to ensure the correct virtual environment and dependencies are used. Do not use pip; use `rtk uv add` for managing dependencies. Keep `uv.lock` and `pyproject.toml` synchronized and committed.
 <!-- uv-rules-end -->
 
+<!-- relwatch-rules-begin -->
+## Relwatch Output Rules
+Always pass `--outdated-only --output plain` on `relwatch` (`check`, `notify`, `compose`) to save tokens (prefer `task check:outdated` for LXC + VM batch checks). Drop `--outdated-only` only when user explicitly asks for installed version of up-to-date target(s) or full status; keep `--output plain` (or `--output json` inside `ctx_execute`).
+<!-- relwatch-rules-end -->
+
 ## OpenMediaVault (OMV) Networking
 When configuring or modifying network settings on an OpenMediaVault (OMV) system, never edit `/etc/netplan` or `/etc/systemd/network` files directly, as they will be overwritten. Instead, read and update the OMV database using `omv-confdbadm` (e.g., `omv-confdbadm read conf.system.network.interface`). After updating the database, apply the changes by running `omv-salt deploy run systemd-networkd`.
+
+## Proxmox CLI (`pvectl`)
+Global config lives at `~/.config/pvectl/config.toml` (`pve01`, `pve03`, `pve04`). Prefer `pvectl` over raw `ssh root@pve* "pct ..."` or Proxmox MCP polling:
+- `pvectl ls [--type node|lxc|vm] [-o json|plain]` — list nodes and guests across cluster/standalone nodes
+- `pvectl [-n <node>] exec <target> -- <cmd...>` — run command inside LXC/VM (`-n` disambiguates duplicate names like `homepage`)
+- `pvectl [-n <node>] ip <target> -o plain` — resolve primary IP
+- `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]` — always pass `--since`
+- `pvectl wake pve03 --wait` — Wake-on-LAN via `pve01` relay and wait for readiness
+- `pvectl doctor` — verify API tokens, TLS, and SSH connectivity
 
 ## LXC Application Updates
 When asked to update LXC web applications, run `scripts/lxc_update.py` directly with `rtk` without probing nodes or manual container inspection:
@@ -165,7 +179,7 @@ When asked to update LXC web applications, run `scripts/lxc_update.py` directly 
 - `solidcraft`: `rtk uv run python scripts/lxc_update.py solidcraft --node pve03 [-v <version>]`
 - `installer`: `rtk uv run python scripts/lxc_update.py installer --node pve04`
 - `cyberkeygen`: `rtk uv run python scripts/lxc_update.py cyberkeygen --node pve04 [-v <version>]`
-When updating any web app not yet saved, set up its `update.sh` and persist its details across the 3 layers (Rules in `AGENTS.md` / `.agents/rules/`, Serena memories in `mem:core` / `mem:suggested_commands`, and RTK filters in `.rtk/filters.toml`) to streamline future runs.
+Version checks use `task check:outdated` or `relwatch check --group apps --outdated-only --output plain` (single app: `relwatch check <app> --output plain`; configured in `.relwatch.toml`). When updating any web app not yet saved, set up its `update.sh`, register its target in `.relwatch.toml`, and persist its details across the 3 layers (Rules in `AGENTS.md` / `.agents/rules/`, Serena memories in `mem:core` / `mem:suggested_commands`, and RTK filters in `.rtk/filters.toml`) to streamline future runs.
 
 ## LXC Webhook & Auto-Update Hooks
 To configure automated updates for an LXC application via ChangeDetection and Webhook:

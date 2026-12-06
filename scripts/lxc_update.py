@@ -6,8 +6,8 @@ Supports target version passing, git pulls inside containers, and service restar
 """
 
 import argparse
+import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 from typing import Any, Dict, List, Optional, Tuple
@@ -19,7 +19,6 @@ GREEN = "\033[38;2;166;227;161m"
 YELLOW = "\033[38;2;249;226;175m"
 RESET = "\033[0m"
 
-DEFAULT_NODES: List[str] = ["pve04", "pve03", "pve01"]
 REMOTE_REPO_PATH: str = "/root/git/nicholaswilde/homelab"
 
 
@@ -43,57 +42,40 @@ def log_success(msg: str) -> None:
     print(f"{GREEN}SUCC{RESET}: {msg}")
 
 
-def run_ssh_command(
-    node: str, cmd_args: List[str], timeout: int = 15
-) -> Tuple[int, str, str]:
-    """Execute command on remote node over SSH and return (exit_code, stdout, stderr)."""
-    full_cmd = [
-        "ssh",
-        "-o",
-        "BatchMode=yes",
-        "-o",
-        f"ConnectTimeout={timeout}",
-        node,
-        *cmd_args,
-    ]
+def list_lxc_containers(node: Optional[str] = None) -> List[Dict[str, Any]]:
+    """List LXC containers across Proxmox nodes via `pvectl ls --type lxc -o json`."""
+    cmd = ["pvectl", *(["-n", node] if node else []), "ls", "--type", "lxc", "-o", "json"]
     try:
         proc = subprocess.run(
-            full_cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            cmd,
+            capture_output=True,
             text=True,
-            timeout=timeout + 30,
+            timeout=30,
             check=False,
         )
-        return proc.returncode, proc.stdout, proc.stderr
-    except subprocess.TimeoutExpired:
-        return 124, "", f"SSH command timed out after {timeout}s"
     except Exception as exc:
-        return 1, "", str(exc)
+        log_warn(f"Failed to run pvectl: {exc}")
+        return []
 
+    if proc.returncode != 0:
+        log_warn(f"pvectl ls failed: {proc.stderr.strip() or f'exit {proc.returncode}'}")
+        return []
 
-def parse_pct_list(output: str) -> List[Dict[str, Any]]:
-    """Parse output table of 'pct list' into list of container dictionaries."""
-    containers: List[Dict[str, Any]] = []
-    lines = output.strip().splitlines()
-    if not lines:
-        return containers
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        log_warn(f"Invalid JSON from pvectl ls: {exc}")
+        return []
 
-    # Find columns from header
-    for line in lines[1:]:
-        line = line.strip()
-        if not line:
-            continue
-        parts = re.split(r"\s+", line)
-        if len(parts) >= 3 and parts[0].isdigit():
-            containers.append(
-                {
-                    "vmid": int(parts[0]),
-                    "status": parts[1].lower(),
-                    "name": parts[-1].lower(),
-                }
-            )
-    return containers
+    return [
+        {
+            "node": str(item["node"]),
+            "vmid": int(item["vmid"]),
+            "status": str(item["status"]).lower(),
+            "name": str(item["name"]).lower(),
+        }
+        for item in data
+    ]
 
 
 def find_lxc_container(
@@ -105,32 +87,29 @@ def find_lxc_container(
 
     Returns (node, vmid, container_name, status) or None if not found.
     """
-    search_nodes = [node] if node else (nodes or DEFAULT_NODES)
+    containers = list_lxc_containers(node=node)
+    if node is None and nodes is not None:
+        allowed = set(nodes)
+        containers = [ct for ct in containers if ct["node"] in allowed]
+
     target = app_name.lower().strip()
 
-    for n in search_nodes:
-        ret, stdout, stderr = run_ssh_command(n, ["pct", "list"])
-        if ret != 0:
-            log_warn(f"Failed to query {n}: {stderr.strip() or 'unreachable'}")
-            continue
+    # Exact match first
+    for ct in containers:
+        if ct["name"] == target:
+            return ct["node"], ct["vmid"], ct["name"], ct["status"]
 
-        containers = parse_pct_list(stdout)
-        # Exact match first
-        for ct in containers:
-            if ct["name"] == target:
-                return n, ct["vmid"], ct["name"], ct["status"]
+    # Normalized match (ignore hyphens/underscores)
+    target_norm = target.replace("-", "").replace("_", "")
+    for ct in containers:
+        ct_norm = ct["name"].replace("-", "").replace("_", "")
+        if ct_norm == target_norm:
+            return ct["node"], ct["vmid"], ct["name"], ct["status"]
 
-        # Normalized match (ignore hyphens/underscores)
-        target_norm = target.replace("-", "").replace("_", "")
-        for ct in containers:
-            ct_norm = ct["name"].replace("-", "").replace("_", "")
-            if ct_norm == target_norm:
-                return n, ct["vmid"], ct["name"], ct["status"]
-
-        # Substring / partial match fallback
-        for ct in containers:
-            if target in ct["name"] or ct["name"] in target:
-                return n, ct["vmid"], ct["name"], ct["status"]
+    # Substring / partial match fallback
+    for ct in containers:
+        if target in ct["name"] or ct["name"] in target:
+            return ct["node"], ct["vmid"], ct["name"], ct["status"]
 
     return None
 
@@ -146,6 +125,22 @@ def get_update_script_path(app_name: str) -> str:
     return f"{REMOTE_REPO_PATH}/lxc/{clean_name}/update.sh"
 
 
+def build_pvectl_exec_cmd(
+    node: str, vmid: int, inner_cmd: List[str]
+) -> List[str]:
+    """Construct `pvectl exec` command list."""
+    return [
+        "pvectl",
+        "-n",
+        node,
+        "exec",
+        str(vmid),
+        "--",
+        *inner_cmd,
+    ]
+
+
+# ponytail: pvectl exec buffers stdout until exit and enforces finite timeout; switch once pvectl exec --stream lands
 def build_pct_exec_cmd(
     node: str, vmid: int, inner_cmd: List[str]
 ) -> List[str]:
@@ -192,7 +187,7 @@ def update_lxc(
 
     # 1. Git pull inside container repo
     if pull:
-        pull_cmd = build_pct_exec_cmd(
+        pull_cmd = build_pvectl_exec_cmd(
             node,
             vmid,
             ["git", "-C", REMOTE_REPO_PATH, "pull", "origin", "main"],
@@ -234,11 +229,11 @@ def list_all_lxc_apps() -> None:
     log_info("Scanning Proxmox nodes for LXC containers...")
     root_dir = Path.cwd()
 
-    for node in DEFAULT_NODES:
-        ret, stdout, _ = run_ssh_command(node, ["pct", "list"])
-        if ret != 0:
-            continue
-        containers = parse_pct_list(stdout)
+    by_node: Dict[str, List[Dict[str, Any]]] = {}
+    for ct in list_lxc_containers():
+        by_node.setdefault(ct["node"], []).append(ct)
+
+    for node, containers in by_node.items():
         print(f"\nNode: {BLUE}{node}{RESET} ({len(containers)} containers)")
         print(f"{'VMID':<8} {'Status':<10} {'Name':<20} {'Update Script'}")
         print("-" * 60)
@@ -273,7 +268,7 @@ def main() -> None:
     parser.add_argument(
         "-n",
         "--node",
-        help="Proxmox node name (default: auto-detected across pve04, pve03, pve01)",
+        help="Proxmox node name (default: auto-detected via pvectl)",
     )
     parser.add_argument(
         "--vmid",

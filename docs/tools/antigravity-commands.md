@@ -15,7 +15,7 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
 ### :gear: Implementation
 
 The command performs the following checks:
-1. **Proxmox Status:** Uses `pve04__get_cluster_status` and `pve04__list_nodes` to report node health and resource usage.
+1. **Proxmox Status:** Uses `pvectl ls --type node`, `pvectl ls --status stopped`, and `pvectl tasks --errors --limit 10` to report node health and resource usage.
 2. **Docker Status:** Maps subdirectories in `docker/` containing `compose.yaml` and lists running containers using `docker ps`.
 3. **Conductor Status:** Parses `conductor/tracks.md` to identify active tracks and their progress.
 
@@ -88,9 +88,9 @@ Fetch and summarize recent logs from a specific Proxmox node or service.
 
 ### :gear: Implementation
 
-The command uses `scripts/pve_log.py` to:
-1. **Fetch Logs:** Retrieves cluster logs via Proxmox API.
-2. **Filter:** Filters by node and optional service keyword.
+The command uses `pvectl [-n <node>] logs --since 1h [--service <service>] [--level warn|err] --limit 50` to:
+1. **Fetch Logs:** Queries node journal entries via Proxmox API.
+2. **Filter:** Filters by node, severity level, time window (`--since`), and optional service keyword.
 3. **Summarize:** Formats entries with level-based coloring and timestamps.
 
 ## :memo: /task summary
@@ -195,12 +195,12 @@ Scan Docker image dependencies across `compose.yaml` files and report outdated v
 
 ### :gear: Implementation
 
-The command uses `scripts/audit_deps.py` to:
-1. **Scan:** Recursively searches the specified path (defaults to `docker/`) for `compose.yaml` files.
-2. **Extract:** Parses image tags from identified files.
-3. **Query:** Fetches the latest available tags from Docker Hub or GHCR.
-4. **Compare:** Identifies outdated versions using semantic version comparison (handling 'v' prefixes and common suffixes).
-5. **Report:** Displays a formatted table with current vs. latest versions and update status.
+The command uses `relwatch compose` (configured via `.relwatch.toml`) to:
+1. **Scan:** Recursively searches the specified path (defaults to `docker/`) for `compose.yaml` / `docker-compose.yml` files, interpolating `.env` variables and applying `[compose]` ignore rules.
+2. **Extract:** Parses image tags from identified services and flags floating tags (`latest`, `stable`, etc.).
+3. **Query:** Fetches available tags concurrently from Docker Hub, GHCR, or Quay with Bearer auth caching and retry backoff.
+4. **Compare:** Identifies outdated versions using SemVer and tag-flavor matching (handling `v` prefixes and suffixes like `-s6`, `-alpine`, `-pg16`).
+5. **Report:** Displays a formatted table (`table`, `json`, `markdown`, or `plain`) with current vs. latest versions and update status.
 
 ## :material-view-dashboard: /dashboard add `<name>` `<group>`
 

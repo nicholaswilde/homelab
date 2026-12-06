@@ -29,8 +29,11 @@ function log() {
 }
 
 function get_nodes() {
-  # Mock nodes for now. In reality, would use 'pvecm nodes' or MCP.
-  echo "pve01 pve03 pve04"
+  local nodes=""
+  if command -v pvectl >/dev/null 2>&1; then
+    nodes=$(pvectl ls --type node -o plain 2>/dev/null | awk '{print $2}' | xargs || true)
+  fi
+  echo "${nodes:-pve01 pve03 pve04}"
 }
 
 function detect_arch() {

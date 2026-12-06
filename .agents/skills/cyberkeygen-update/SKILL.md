@@ -41,7 +41,7 @@ Targets container `132` (`cyberkeygen`, `192.168.1.202`) on `pve04`, pulling lat
     - Confirm the `cyberkeygen` Docker container is running and serving HTTP `200`:
 
       ```bash
-      ssh root@pve04 "pct exec 132 -- bash -c 'docker ps --filter name=cyberkeygen && curl -s -o /dev/null -w \"%{http_code}\n\" http://localhost:8080/'"
+      pvectl exec cyberkeygen -- bash -c 'docker ps --filter name=cyberkeygen && curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8080/'
       ```
 
 3. **Announce Completion:**

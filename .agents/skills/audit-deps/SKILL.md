@@ -5,26 +5,28 @@ description: Audit Docker image dependencies across all compose.yaml files and r
 
 # /audit deps
 
-Audit Docker image dependencies across all `compose.yaml` files and report outdated or vulnerable versions.
+Audit Docker image dependencies across `compose.yaml` files using `relwatch compose`.
 
-## Protocol
+## Command Reference
 
-1. **Scan `compose.yaml` Files:**
-   - Recursively search the `docker/` directory for all `compose.yaml` files.
-   - For each file, parse and extract all unique image tags.
-   - Map each image to its corresponding registry (Docker Hub, GHCR).
+```bash
+# Audit all Docker Compose files under docker/ (respects [compose] ignores in .relwatch.toml)
+relwatch compose docker
 
-2. **Query Registries for Updates:**
-   - For each identified image and tag:
-     - Determine the registry (Docker Hub or GHCR).
-     - Obtain an authentication token (anonymous for Docker Hub public images, or using `GITHUB_TOKEN` for GHCR).
-     - Query the registry API to fetch the list of available tags for that image.
-     - Identify if a newer tag exists based on semantic versioning or timestamp.
+# Audit a specific directory or compose stack
+relwatch compose docker/filebrowser
 
-3. **Check for Security Advisories (Optional/Best Effort):**
-   - If available, cross-reference image versions with known security advisory databases.
+# Show only outdated, floating, or errored images
+relwatch compose docker --outdated-only
 
-4. **Generate Audit Report:**
-   - Present a consolidated table of all audited images.
-   - Include columns for "Current Version", "Latest Version", "Status" (Up to Date/Outdated), and "Security" (if available).
-   - Provide suggested update commands (e.g., `docker compose pull` or updating the file).
+# CI / gate mode (exit 2 on outdated or floating tags)
+relwatch compose docker --fail-on-outdated
+
+# Structured JSON output
+relwatch compose docker --output json
+```
+
+## How It Works
+1. Recursively scans `docker/` (or target `<path>`) for `compose.yaml` / `docker-compose.yml` files, interpolating `.env` variables and applying `[compose]` `ignore_images` / `ignore_paths` from `.relwatch.toml`.
+2. Flags floating tags (`latest`, `stable`, `latest-*`, etc.) and queries Docker Hub / GHCR / Quay OCI registries concurrently with cached Bearer auth and `429`/`5xx` retry backoff.
+3. Compares installed tags against matching upstream SemVer / flavor tags (e.g. `-alpine`, `-s6`, `-pg16`).

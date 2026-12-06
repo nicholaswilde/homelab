@@ -1,21 +1,17 @@
 """Unit tests for scripts/lxc_webhook.py."""
 
 import json
-from pathlib import Path
+import subprocess
 from unittest.mock import MagicMock, patch
-import pytest
 
 from lxc_webhook import (
+    deploy_webhook_service,
     generate_hooks_json,
     generate_service_unit,
+    get_container_ip,
     scaffold_taskfile_targets,
     scaffold_webhook_files,
-    parse_pct_list,
-    find_lxc_container,
-    get_container_ip,
-    deploy_webhook_service,
     trigger_webhook_test,
-    register_cd_watch,
 )
 
 
@@ -87,52 +83,25 @@ def test_scaffold_webhook_files(tmp_path):
     assert "wh:install:" in updated_taskfile
 
 
-def test_parse_pct_list():
-    """Verify parsing pct list output."""
-    raw = """VMID       Status     Lock         Name
-104        running                 omni-tools
-116        running                 changedetection
-136        running                 drawio
-"""
-    containers = parse_pct_list(raw)
-    assert len(containers) == 3
-    assert containers[0]["vmid"] == 104
-    assert containers[0]["name"] == "omni-tools"
-    assert containers[2]["name"] == "drawio"
-
-
-@patch("lxc_webhook.run_ssh_command")
-def test_find_lxc_container(mock_ssh):
-    """Test locating container across nodes."""
-    mock_ssh.return_value = (
-        0,
-        "VMID       Status     Lock         Name\n136        running                 drawio\n",
-        "",
+@patch("subprocess.run")
+def test_get_container_ip(mock_run):
+    """Test retrieving IPv4 from pvectl ip."""
+    mock_run.return_value = subprocess.CompletedProcess(
+        args=["pvectl"], returncode=0, stdout="192.168.1.237\n", stderr=""
     )
-    result = find_lxc_container("drawio", nodes=["pve04"])
-    assert result is not None
-    node, vmid, name, status = result
-    assert node == "pve04"
-    assert vmid == 136
-    assert name == "drawio"
-    assert status == "running"
-
-
-@patch("lxc_webhook.run_ssh_command")
-def test_get_container_ip(mock_ssh):
-    """Test retrieving IPv4 from container hostname -I."""
-    mock_ssh.return_value = (0, "192.168.1.237 fd8b::1\n", "")
     ip = get_container_ip("pve04", 136)
     assert ip == "192.168.1.237"
+    assert mock_run.call_args.args[0] == ["pvectl", "-n", "pve04", "ip", "136", "-o", "plain"]
 
 
 @patch("lxc_webhook.run_ssh_command")
+@patch("lxc_webhook.run_pvectl_exec")
 @patch("lxc_webhook.find_lxc_container")
-def test_deploy_webhook_service(mock_find, mock_ssh):
+def test_deploy_webhook_service(mock_find, mock_pvectl, mock_ssh):
     """Test deploying webhook service to running container."""
     mock_find.return_value = ("pve04", 136, "drawio", "running")
-    # Default all ssh calls (which webhook, file syncing, systemctl) to succeed with active
-    mock_ssh.return_value = (0, "active\n", "")
+    mock_pvectl.return_value = (0, "active\n", "")
+    mock_ssh.return_value = (0, "", "")
     ok = deploy_webhook_service("drawio", node="pve04")
     assert ok is True
 

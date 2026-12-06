@@ -12,11 +12,10 @@ import argparse
 import json
 import os
 from pathlib import Path
-import re
 import shlex
 import subprocess
 import sys
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 import urllib.error
 import urllib.request
 
@@ -26,6 +25,8 @@ REPO_ROOT = SCRIPT_DIR.parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.append(str(SCRIPT_DIR))
 
+from lxc_update import find_lxc_container
+
 # Catppuccin Mocha Colors
 BLUE = "\033[38;2;137;180;250m"
 RED = "\033[38;2;243;139;168m"
@@ -34,7 +35,6 @@ YELLOW = "\033[38;2;249;226;175m"
 CYAN = "\033[38;2;148;226;213m"
 RESET = "\033[0m"
 
-DEFAULT_NODES: List[str] = ["pve04", "pve03", "pve01"]
 DEFAULT_CD_HOST: str = "http://192.168.1.72:5000"
 CD_CONTAINER_VMID: int = 116
 CD_NODE: str = "pve04"
@@ -90,86 +90,40 @@ def run_ssh_command(
         return 1, "", str(e)
 
 
-def parse_pct_list(stdout: str) -> List[Dict[str, Any]]:
-    """Parse output of `pct list` into a list of container metadata dictionaries."""
-    containers = []
-    lines = stdout.strip().splitlines()
-    if not lines:
-        return containers
-
-    for line in lines[1:]:
-        line = line.strip()
-        if not line:
-            continue
-        parts = re.split(r"\s+", line)
-        if len(parts) >= 3 and parts[0].isdigit():
-            containers.append(
-                {
-                    "vmid": int(parts[0]),
-                    "status": parts[1].lower(),
-                    "name": parts[-1].lower(),
-                }
-            )
-    return containers
-
-
-def find_lxc_container(
-    app_name: str,
-    node: Optional[str] = None,
-    nodes: Optional[List[str]] = None,
-) -> Optional[Tuple[str, int, str, str]]:
-    """Locate container matching app_name across Proxmox nodes.
-
-    Returns (node, vmid, container_name, status) or None if not found.
-    """
-    search_nodes = [node] if node else (nodes or DEFAULT_NODES)
-    target = app_name.lower().strip()
-
-    for n in search_nodes:
-        ret, stdout, stderr = run_ssh_command(n, ["pct", "list"])
-        if ret != 0:
-            log_warn(f"Failed to query {n}: {stderr.strip() or 'unreachable'}")
-            continue
-
-        containers = parse_pct_list(stdout)
-        # 1. Exact match
-        for ct in containers:
-            if ct["name"] == target:
-                return n, ct["vmid"], ct["name"], ct["status"]
-
-        # 2. Normalized match (ignore hyphens and underscores)
-        target_norm = target.replace("-", "").replace("_", "")
-        for ct in containers:
-            ct_norm = ct["name"].replace("-", "").replace("_", "")
-            if ct_norm == target_norm:
-                return n, ct["vmid"], ct["name"], ct["status"]
-
-        # 3. Substring match fallback
-        for ct in containers:
-            if target in ct["name"] or ct["name"] in target:
-                return n, ct["vmid"], ct["name"], ct["status"]
-
-    return None
+def run_pvectl_exec(
+    node: str, vmid: int, cmd_args: List[str], timeout: int = 15
+) -> Tuple[int, str, str]:
+    """Execute command inside LXC container via `pvectl exec`."""
+    full_cmd = ["pvectl", "-n", node, "-t", str(timeout), "exec", str(vmid), "--", *cmd_args]
+    try:
+        proc = subprocess.run(
+            full_cmd,
+            capture_output=True,
+            text=True,
+            timeout=timeout + 5,
+            check=False,
+        )
+        return proc.returncode, proc.stdout, proc.stderr
+    except subprocess.TimeoutExpired:
+        return 124, "", f"Command timed out after {timeout} seconds"
+    except Exception as e:
+        return 1, "", str(e)
 
 
 def get_container_ip(node: str, vmid: int) -> Optional[str]:
-    """Retrieve primary IPv4 address of an LXC container using `hostname -I`."""
-    ret, stdout, stderr = run_ssh_command(node, ["pct", "exec", str(vmid), "--", "hostname", "-I"])
-    if ret != 0 or not stdout.strip():
-        # Fallback to ip -4 addr show eth0
-        ret, stdout, stderr = run_ssh_command(
-            node, ["pct", "exec", str(vmid), "--", "ip", "-4", "addr", "show", "eth0"]
+    """Retrieve primary IPv4 address of an LXC container via `pvectl ip`."""
+    try:
+        proc = subprocess.run(
+            ["pvectl", "-n", node, "ip", str(vmid), "-o", "plain"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
         )
-        if ret == 0:
-            match = re.search(r"inet\s+(\d+\.\d+\.\d+\.\d+)", stdout)
-            if match:
-                return match.group(1)
-        return None
-
-    # hostname -I prints space-separated IPs; grab first IPv4
-    for part in stdout.strip().split():
-        if re.match(r"^\d+\.\d+\.\d+\.\d+$", part) and not part.startswith("127."):
-            return part
+        if proc.returncode == 0:
+            return proc.stdout.strip() or None
+    except Exception:
+        pass
     return None
 
 
@@ -330,22 +284,13 @@ def deploy_webhook_service(
 
     # 1. Check if webhook binary is installed inside container
     log_info(f"Checking if webhook package is installed on {ct_name}...")
-    ret, stdout, stderr = run_ssh_command(
-        pve_node, ["pct", "exec", str(vmid), "--", "which", "webhook"]
-    )
+    ret, stdout, stderr = run_pvectl_exec(pve_node, vmid, ["which", "webhook"])
     if ret != 0:
         log_info(f"Installing webhook package via apt inside {ct_name}...")
-        install_ret, _, install_err = run_ssh_command(
+        install_ret, _, install_err = run_pvectl_exec(
             pve_node,
-            [
-                "pct",
-                "exec",
-                str(vmid),
-                "--",
-                "bash",
-                "-c",
-                "apt-get update && apt-get install -y webhook",
-            ],
+            vmid,
+            ["bash", "-c", "apt-get update && apt-get install -y webhook"],
             timeout=60,
         )
         if install_ret != 0:
@@ -363,24 +308,20 @@ def deploy_webhook_service(
 
     # Sync local scaffolded files into container if present
     local_app_dir = REPO_ROOT / rel_path
-    run_ssh_command(
-        pve_node, ["pct", "exec", str(vmid), "--", "mkdir", "-p", remote_repo_dir]
-    )
+    run_pvectl_exec(pve_node, vmid, ["mkdir", "-p", remote_repo_dir])
     for fname in ["hooks.json", "update.sh", service_filename]:
         local_file = local_app_dir / fname
         if local_file.is_file():
             content = local_file.read_text(encoding="utf-8")
             remote_target = f"{remote_repo_dir}/{fname}"
+            # ponytail: pvectl exec closes stdin (Stdio::null); switch once pvectl push/cp or exec --stdin lands
             run_ssh_command(
                 pve_node,
                 ["pct", "exec", str(vmid), "--", "tee", remote_target],
                 input_data=content,
             )
             if fname == "update.sh":
-                run_ssh_command(
-                    pve_node,
-                    ["pct", "exec", str(vmid), "--", "chmod", "+x", remote_target],
-                )
+                run_pvectl_exec(pve_node, vmid, ["chmod", "+x", remote_target])
 
     setup_cmd = (
         f"cp {remote_service_file} /etc/systemd/system/ && "
@@ -391,8 +332,8 @@ def deploy_webhook_service(
     )
 
     log_info(f"Enabling and starting {service_filename} inside container...")
-    ret, stdout, stderr = run_ssh_command(
-        pve_node, ["pct", "exec", str(vmid), "--", "bash", "-c", setup_cmd]
+    ret, stdout, stderr = run_pvectl_exec(
+        pve_node, vmid, ["bash", "-c", setup_cmd]
     )
 
     if ret != 0 or stdout.strip() != "active":
@@ -457,14 +398,11 @@ def get_changedetection_token(node: str = CD_NODE, vmid: int = CD_CONTAINER_VMID
     if env_token:
         return env_token.strip()
 
-    # Query container directly on Proxmox node
-    ret, stdout, stderr = run_ssh_command(
+    # Query container directly via pvectl
+    ret, stdout, stderr = run_pvectl_exec(
         node,
+        vmid,
         [
-            "pct",
-            "exec",
-            str(vmid),
-            "--",
             "jq",
             "-r",
             ".settings.application.api_access_token",

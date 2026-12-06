@@ -1,11 +1,11 @@
 ---
 name: check-app-version
-description: Compare installed version of a homelab LXC web app (stirling-pdf, drawio, wallos, changedetection, localsend) against its latest upstream release without modifying containers or updating. Triggers when checking if apps are up-to-date or comparing versions.
+description: Compare installed version of a homelab LXC web app (stirling-pdf, drawio, wallos, changedetection, localsend, homepage, etc.) against its latest upstream release without modifying containers or updating. Triggers when checking if apps are up-to-date or comparing versions.
 ---
 
 # Check App Version
 
-Quickly compare currently installed version of a homelab LXC web app to its upstream release without running updates.
+Compare installed versions of homelab LXC web apps against upstream releases using `relwatch` and `.relwatch.toml`.
 
 ## When to Use
 - User asks: "what version of `<app>` is installed?"
@@ -14,23 +14,29 @@ Quickly compare currently installed version of a homelab LXC web app to its upst
 - User asks: "check if updates are available for `<app>`"
 
 ## Command Reference
-Always run with `rtk`:
 
 ```bash
-# Check a single app
-rtk uv run python scripts/check_app_version.py <app_name>
+# Check a single app (supports aliases like pocketid)
+relwatch check <app_name>
 
-# Check all registered apps
-rtk uv run python scripts/check_app_version.py --all
+# Check all configured homelab apps
+relwatch check --group apps
+
+# Filter by Proxmox node or show only outdated apps
+relwatch check --group apps --node pve04 --outdated-only
 
 # Output structured JSON
-rtk uv run python scripts/check_app_version.py <app_name> --json
+relwatch check <app_name> --output json
+
+# List configured apps without probing
+relwatch list --group apps
+
+# Low-token batch check for outdated LXC apps + Proxmox VMs
+task check:outdated
+
+# Check Proxmox VMs (e.g. OpenMediaVault via APT)
+task check:vms
 ```
 
-## Known Supported Apps
-- `stirling-pdf`: Node `pve04`, VMID 133
-- `drawio`: Node `pve04`, VMID 136
-- `changedetection`: Node `pve04`, VMID 116
-- `wallos`: Node `pve03`, VMID 116
-- `localsend`: Node `pve04`, VMID 103
-- `homepage`: Node `pve04`, VMID 110
+## Configuration
+All app targets, nodes, VMIDs, probe commands, regexes, and aliases are defined in `.relwatch.toml` under `[groups.apps]`.

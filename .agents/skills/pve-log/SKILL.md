@@ -5,7 +5,7 @@ description: Fetch and summarize recent system and cluster logs from a specific 
 
 # /pve log `<node>` `[service]`
 
-Fetch and summarize recent logs from a specific Proxmox node or service.
+Fetch and summarize recent logs from a specific Proxmox node or service using `pvectl`.
 
 ## Protocol
 
@@ -14,11 +14,17 @@ Fetch and summarize recent logs from a specific Proxmox node or service.
    - `[service]` is optional.
 
 2. **Fetch Logs:**
-   - Use `scripts/pve_log.py` to:
-     - Fetch cluster logs via `get_cluster_log` (or prefix-specific versions).
-     - Filter logs by the specified node.
-     - If service is provided, filter by `tag` or `msg` content.
-     - Retrieve the last 20-50 lines.
+   - Always pass `--since` (e.g., `--since 1h`) so `pvectl` does not scan full journal history:
+
+   ```bash
+   pvectl -n <node> logs --since 1h [--service <service>] [--level warn|err] --limit 50
+   ```
+
+   - Or across all nodes:
+
+   ```bash
+   task pve:logs
+   ```
 
 3. **Summarize and Highlight:**
    - Identify entries with high priority (errors/warnings).

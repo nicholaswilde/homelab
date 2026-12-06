@@ -15,6 +15,11 @@
 - `task omv:check`: Check OpenMediaVault external drive and NFS status.
 - `task omv:fix`: Remediate OpenMediaVault external drive mounts and restart NFS.
 - `task pve:wake`: Check Proxmox node (pve03) reachability and wake via WOL if offline.
+- `task check:apps`: Check installed vs upstream versions for homelab apps (`relwatch check --group apps`).
+- `task check:tools`: Check installed vs upstream versions for local tools (`relwatch check --group local`).
+- `task notify:apps`: Compare GitHub release notifications with homelab apps (`relwatch notify --group apps`).
+- `task notify:tools`: Compare GitHub release notifications with local tools (`relwatch notify --group local --discover-local`).
+- `task audit:deps`: Audit Docker Compose image tags (`relwatch compose docker`).
 
 ## Python via `uv`
 - `uv run python <script>`: Execute Python scripts inside virtual environment.
@@ -31,12 +36,15 @@
 - Skill: `.agents/skills/pve-wake/SKILL.md`.
 
 ## LXC Application Version Check & Updates
-- Notification Comparisons:
-  - `rtk uv run python scripts/check_notify_apps.py`: Compare GitHub release notifications with homelab web apps.
-  - `rtk uv run python scripts/check_notify_tools.py`: Compare GitHub release notifications with locally installed CLI tools (e.g. zensical, task).
+- Notification Comparisons (`relwatch` + `.relwatch.toml`):
+  - `relwatch notify --group apps` (`task notify:apps`): Compare GitHub release notifications with homelab web apps.
+  - `relwatch notify --group local --discover-local` (`task notify:tools`): Compare GitHub release notifications with locally installed CLI tools (e.g. zensical, task).
 - Version Comparison (read-only):
-  - `rtk uv run python scripts/check_app_version.py <app_name>`: Compare installed vs upstream release version.
-  - `rtk uv run python scripts/check_app_version.py --all`: Compare all registered homelab apps.
+  - `relwatch check <app_name>`: Compare installed vs upstream release version.
+  - `relwatch check --group apps` (`task check:apps`): Compare all registered homelab apps.
+  - `relwatch check --group local` (`task check:tools`): Compare all registered local developer tools.
+- Docker Compose Dependency Audit:
+  - `relwatch compose docker` (`task audit:deps`): Audit `compose.yaml` files for outdated or floating tags.
 - Generic LXC updater: `rtk uv run python scripts/lxc_update.py <app_name> [-v <version>]` (or via `scripts/homelab_update.py <app_name>`).
   - `localsend`: Directly run `rtk uv run python scripts/lxc_update.py localsend` without probing.
   - `drawio`: Directly run `rtk uv run python scripts/lxc_update.py drawio [-v <version>]`.

@@ -39,7 +39,7 @@ Targets container `112` (`vaultwarden`) on `pve03`, pulling latest repository ch
       or `update.sh` is still running before re-invoking:
 
       ```bash
-      ssh root@pve03 "pct exec 112 -- pgrep -af 'update.sh|cargo|rustc|rustup'"
+      pvectl exec vaultwarden -- pgrep -af 'update.sh|cargo|rustc|rustup'
       ```
 
 2. **Verify Service & Versions:**
@@ -47,7 +47,7 @@ Targets container `112` (`vaultwarden`) on `pve03`, pulling latest repository ch
     - Confirm `vaultwarden` is `active` and responding on `/alive`, and inspect installed server/web-vault versions:
 
       ```bash
-      ssh root@pve03 "pct exec 112 -- bash -c 'systemctl is-active vaultwarden && /opt/vaultwarden/bin/vaultwarden --version && cat /opt/vaultwarden/web-vault/vw-version.json'"
+      pvectl exec vaultwarden -- bash -c 'systemctl is-active vaultwarden && /opt/vaultwarden/bin/vaultwarden --version && cat /opt/vaultwarden/web-vault/vw-version.json'
       ```
 
 3. **Announce Completion:**

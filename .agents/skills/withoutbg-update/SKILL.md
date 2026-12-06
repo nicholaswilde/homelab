@@ -42,7 +42,7 @@ Targets container `103` (`withoutbg`, `192.168.1.118`) on `pve03`, pulling lates
     - Confirm `withoutbg-backend` and `withoutbg-frontend` are `active`:
 
       ```bash
-      ssh root@pve03 "pct exec 103 -- systemctl is-active withoutbg-backend withoutbg-frontend"
+      pvectl exec withoutbg -- systemctl is-active withoutbg-backend withoutbg-frontend
       ```
 
 3. **Announce Completion:**

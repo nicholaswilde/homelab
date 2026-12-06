@@ -10,9 +10,9 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
 ## Protocol
 
 1. **Check Proxmox Status:**
-   - Execute `pve01__get_cluster_status` to get the overall cluster state.
-   - Execute `pve01__list_nodes` to get the status of individual nodes (`pve01`, `pve03`, `pve04`).
-   - Summarize node status (online/offline) and resource usage if available.
+   - Run `pvectl ls --type node` to check status and resource usage across `pve01`, `pve03`, and `pve04`.
+   - Run `pvectl ls --status stopped` to spot unexpectedly stopped LXCs/VMs.
+   - Run `pvectl tasks --errors --limit 10` to surface recent failed node tasks.
 
 2. **Check Docker Container Status:**
    - Identify all directories in `docker/` that contain a `compose.yaml` file.

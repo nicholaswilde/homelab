@@ -175,7 +175,80 @@ tasks:
   pve:wake:
     desc: Ensure Proxmox node (pve03) is online and send Wake-on-LAN if offline
     cmds:
-      - uv run python scripts/pve_wake.py
+      - pvectl wake pve03 --wait
+
+  pve:status:
+    desc: List Proxmox node statuses via pvectl
+    cmds:
+      - pvectl ls --type node
+
+  pve:doctor:
+    desc: Verify Proxmox API reachability, tokens, and SSH connectivity
+    cmds:
+      - pvectl doctor
+
+  pve:logs:
+    desc: Fetch recent Proxmox node syslog entries
+    cmds:
+      - pvectl logs --since 1h --limit 50 {{.CLI_ARGS}}
+
+  check:apps:
+    desc: Check installed vs upstream versions for homelab apps
+    cmds:
+      - relwatch check --group apps
+
+  check:vms:
+    desc: Check installed vs candidate versions for Proxmox VMs
+    silent: true
+    cmds:
+      - >-
+        out=$(ssh -o ConnectTimeout=5 -o BatchMode=yes omv
+        "apt-cache policy openmediavault" 2>/dev/null)
+        && printf '%s\n' "$out" | awk '
+        /Installed:/{i=$2} /Candidate:/{c=$2}
+        END{
+          if(i && c){
+            s=(i==c ? "up-to-date" : "outdated");
+            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tssh omv omv-upgrade\n", i, c, s
+          }
+        }'
+        || printf 'openmediavault\tvms\tomv\t-\t-\terror\tssh unreachable\n'
+
+  check:outdated:
+    desc: Low-token batch check for outdated LXC apps and Proxmox VMs
+    silent: true
+    cmds:
+      - relwatch check --group apps --outdated-only --output plain
+      - >-
+        out=$(ssh -o ConnectTimeout=5 -o BatchMode=yes omv
+        "apt-cache policy openmediavault" 2>/dev/null)
+        && printf '%s\n' "$out" | awk '
+        /Installed:/{i=$2} /Candidate:/{c=$2}
+        END{
+          if(i && c && i!=c)
+            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tssh omv omv-upgrade\n", i, c
+        }'
+        || printf 'openmediavault\tvms\tomv\t-\t-\terror\tssh unreachable\n'
+
+  check:tools:
+    desc: Check installed vs upstream versions for local developer tools
+    cmds:
+      - relwatch check --group local
+
+  notify:apps:
+    desc: Compare GitHub release notifications against homelab apps
+    cmds:
+      - relwatch notify --group apps
+
+  notify:tools:
+    desc: Compare GitHub release notifications against local developer tools
+    cmds:
+      - relwatch notify --group local --discover-local
+
+  audit:deps:
+    desc: Audit Docker Compose files for outdated or floating image tags
+    cmds:
+      - relwatch compose docker
 
   default:
     cmds:

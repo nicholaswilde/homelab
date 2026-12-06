@@ -19,7 +19,7 @@ via `scripts/lxc_update.py`.
     - Compare installed vs latest upstream release:
 
       ```bash
-      rtk uv run python scripts/check_app_version.py drawio
+      relwatch check drawio
       ```
 
 2. **Run LXC Updater:**
@@ -46,8 +46,8 @@ via `scripts/lxc_update.py`.
     - Confirm `tomcat10` is `active` and installed version matches upstream:
 
       ```bash
-      ssh root@pve04 "pct exec 136 -- systemctl is-active tomcat10"
-      rtk uv run python scripts/check_app_version.py drawio
+      pvectl exec drawio -- systemctl is-active tomcat10
+      relwatch check drawio
       ```
 
 4. **Announce Completion:**

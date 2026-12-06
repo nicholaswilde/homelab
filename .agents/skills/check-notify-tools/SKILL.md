@@ -5,7 +5,7 @@ description: Compare GitHub release notifications with locally installed develop
 
 # Check Tool Notifications
 
-Compare GitHub release notifications against versions of CLI and developer tools installed locally on the workstation (e.g. `zensical`, `task`, `shuck`, `uv`, `lychee`, `lnav`).
+Compare GitHub release notifications against versions of CLI and developer tools installed locally on the workstation using `relwatch notify`.
 
 ## When to Use
 - User asks: "compare tool versions from github notifications and what is locally installed"
@@ -14,36 +14,23 @@ Compare GitHub release notifications against versions of CLI and developer tools
 - User asks: "compare zensical or other tool versions with github notifications"
 
 ## Command Reference
-Always run with `rtk`:
 
 ```bash
-# Compare unread release notifications with locally installed tools
-rtk uv run python scripts/check_notify_tools.py
+# Compare unread release notifications with configured and discovered local tools
+relwatch notify --group local --discover-local
 
 # Include read notifications in check
-rtk uv run python scripts/check_notify_tools.py --all
+relwatch notify --all --group local --discover-local
 
 # Output structured JSON
-rtk uv run python scripts/check_notify_tools.py --json
+relwatch notify --group local --discover-local --output json
+
+# Preview or run inferred/configured upgrades and mark up-to-date threads as read
+relwatch notify --group local --discover-local --upgrade --dry-run
+relwatch notify --group local --discover-local --upgrade --yes --mark-read
 ```
 
-## Supported Tools
-- **`zensical`**: Checked via local environment / `uv tool list`, upgraded via `uv tool upgrade zensical`.
-- **`task`** (`go-task/task`): Checked via `task --version`, upgraded via `brew upgrade go-task`.
-- **`shuck`** (`ewhauser/shuck`): Checked via `shuck --version`, upgraded via `brew upgrade ewhauser/tap/shuck`.
-- **`lychee`** (`lycheeverse/lychee`): Checked via `lychee --version`.
-- **`lnav`** (`tstack/lnav`): Checked via `lnav --version`.
-- **`uv`** (`astral-sh/uv`): Checked via `uv --version`, upgraded via `uv self update`.
-- **`gh`** (`cli/cli`): Checked via `gh --version`.
-- **`sops`** (`getsops/sops`): Checked via `sops --version`.
-- **`age`** (`FiloSottile/age`): Checked via `age --version`.
-- Any GitHub release repository matching an executable in `$PATH` or in `uv tool list`.
-
-## Output
-Displays:
-- Tool name
-- Installed version
-- Notified release version
-- Status (`Up to date`, `Update available`, `Not installed`)
-- Binary location
-- Precise upgrade command (`uv tool upgrade ...`, `brew upgrade ...`, etc.)
+## How It Works
+1. Matches GitHub `Release` notifications against local tool targets defined under `[groups.local]` in `.relwatch.toml` (`zensical`, `task`, `shuck`, `uv`, `ripgrep`, `gh`, `tmux`, `lnav`, `lychee`, `sops`, `age`, `fzf`, `yq`, `jq`, `bat`, `fd`).
+2. With `--discover-local`, also auto-discovers any other binary on `$PATH` or in `uv tool list` matching a release notification repository (excluding repos already assigned to `group = "apps"`).
+3. Infers upgrade commands automatically (`uv tool upgrade`, `brew upgrade`, `cargo`, etc.) when `upgrade_cmd` is omitted.

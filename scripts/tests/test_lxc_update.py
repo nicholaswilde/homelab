@@ -1,42 +1,55 @@
 """Unit tests for scripts/lxc_update.py."""
 
+import json
 import os
+import subprocess
 import sys
-from unittest.mock import MagicMock, patch
-import pytest
+from unittest.mock import patch
 
 # Add scripts directory to sys.path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from lxc_update import (
     build_pct_exec_cmd,
+    build_pvectl_exec_cmd,
     find_lxc_container,
     get_update_script_path,
-    parse_pct_list,
+    list_lxc_containers,
     update_lxc,
 )
 
-SAMPLE_PCT_LIST = """VMID       Status     Lock         Name                
-100        running                 dnsspeedtest        
-101        running                 netbootxyz          
-136        running                 drawio              
-137        stopped                 rackula             
-"""
+SAMPLE_PVECTL_LS_JSON = json.dumps(
+    [
+        {"kind": "lxc", "node": "pve04", "vmid": 100, "name": "dnsspeedtest", "status": "running"},
+        {"kind": "lxc", "node": "pve04", "vmid": 104, "name": "omni-tools", "status": "running"},
+        {"kind": "lxc", "node": "pve04", "vmid": 136, "name": "drawio", "status": "running"},
+        {"kind": "lxc", "node": "pve04", "vmid": 137, "name": "rackula", "status": "stopped"},
+    ]
+)
 
 
-def test_parse_pct_list():
-    """Verify that pct list output is correctly parsed into structured dictionaries."""
-    containers = parse_pct_list(SAMPLE_PCT_LIST)
-    assert len(containers) == 4
-    assert containers[0] == {"vmid": 100, "status": "running", "name": "dnsspeedtest"}
-    assert containers[2] == {"vmid": 136, "status": "running", "name": "drawio"}
-    assert containers[3] == {"vmid": 137, "status": "stopped", "name": "rackula"}
+def test_list_lxc_containers():
+    """Verify pvectl ls JSON output is parsed into normalized container dicts."""
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value = subprocess.CompletedProcess(
+            args=["pvectl"], returncode=0, stdout=SAMPLE_PVECTL_LS_JSON, stderr=""
+        )
+        containers = list_lxc_containers(node="pve04")
+        mock_run.assert_called_once()
+        assert mock_run.call_args.args[0] == ["pvectl", "-n", "pve04", "ls", "--type", "lxc", "-o", "json"]
+        assert len(containers) == 4
+        assert containers[0] == {"node": "pve04", "vmid": 100, "status": "running", "name": "dnsspeedtest"}
+        assert containers[2] == {"node": "pve04", "vmid": 136, "status": "running", "name": "drawio"}
+        assert containers[3] == {"node": "pve04", "vmid": 137, "status": "stopped", "name": "rackula"}
 
 
-def test_parse_pct_list_empty():
-    """Verify empty or header-only output returns empty list."""
-    assert parse_pct_list("") == []
-    assert parse_pct_list("VMID       Status     Lock         Name\n") == []
+def test_list_lxc_containers_error():
+    """Verify non-zero pvectl exit returns empty list."""
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value = subprocess.CompletedProcess(
+            args=["pvectl"], returncode=1, stdout="", stderr="config error"
+        )
+        assert list_lxc_containers() == []
 
 
 def test_get_update_script_path():
@@ -48,6 +61,12 @@ def test_get_update_script_path():
     assert get_update_script_path("withoutbg") == "/root/git/nicholaswilde/homelab/lxc/withoutbg/update.sh"
     assert get_update_script_path("gitea") == "/root/git/nicholaswilde/homelab/lxc/gitea/update.sh"
     assert get_update_script_path("custom") == "/root/git/nicholaswilde/homelab/lxc/custom/update.sh"
+
+
+def test_build_pvectl_exec_cmd():
+    """Verify pvectl exec command structure."""
+    cmd = build_pvectl_exec_cmd("pve04", 136, ["git", "-C", "/repo", "pull"])
+    assert cmd == ["pvectl", "-n", "pve04", "exec", "136", "--", "git", "-C", "/repo", "pull"]
 
 
 def test_build_pct_exec_cmd():
@@ -68,22 +87,19 @@ def test_build_pct_exec_cmd():
     assert cmd == expected
 
 
-@patch("lxc_update.run_ssh_command")
-def test_find_lxc_container(mock_ssh):
-    """Verify finding container across nodes."""
-    mock_ssh.side_effect = [
-        (0, SAMPLE_PCT_LIST, ""),  # pve04 has drawio
-    ]
-    found = find_lxc_container("drawio", nodes=["pve04"])
-    assert found == ("pve04", 136, "drawio", "running")
+@patch("lxc_update.list_lxc_containers")
+def test_find_lxc_container(mock_list):
+    """Verify finding container by exact and normalized name."""
+    mock_list.return_value = json.loads(SAMPLE_PVECTL_LS_JSON)
+    assert find_lxc_container("drawio", nodes=["pve04"]) == ("pve04", 136, "drawio", "running")
+    assert find_lxc_container("omnitools", nodes=["pve04"]) == ("pve04", 104, "omni-tools", "running")
 
 
-@patch("lxc_update.run_ssh_command")
-def test_find_lxc_container_not_found(mock_ssh):
+@patch("lxc_update.list_lxc_containers")
+def test_find_lxc_container_not_found(mock_list):
     """Verify returning None when container is not found on any node."""
-    mock_ssh.return_value = (0, SAMPLE_PCT_LIST, "")
-    found = find_lxc_container("nonexistent", nodes=["pve04"])
-    assert found is None
+    mock_list.return_value = json.loads(SAMPLE_PVECTL_LS_JSON)
+    assert find_lxc_container("nonexistent", nodes=["pve04"]) is None
 
 
 @patch("lxc_update.find_lxc_container")

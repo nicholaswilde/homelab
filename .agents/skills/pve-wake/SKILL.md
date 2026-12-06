@@ -14,20 +14,22 @@ Workflow and CLI automation to ensure that Proxmox cluster nodes (specifically `
 - After a power outage to verify and restore cluster node quorum.
 
 ## Quick CLI Automation
-Always run with `rtk` and `uv`:
 
 ```bash
-# Verify pve03 is on; wake via Wake-on-LAN if offline and wait for boot
-rtk uv run python scripts/pve_wake.py
+# Verify pve03 is on; wake via Wake-on-LAN (relayed via pve01) if offline and wait for boot
+pvectl wake pve03 --wait
+
+# Or via Taskfile
+task pve:wake
 
 # Check status without sending WOL if offline
-rtk uv run python scripts/pve_wake.py --check-only
+pvectl wake pve03 --check-only
 
 # Force transmission of WOL magic packet even if responding
-rtk uv run python scripts/pve_wake.py --force
+pvectl wake pve03 --force --wait
 
 # Output structured JSON for automation
-rtk uv run python scripts/pve_wake.py --json
+pvectl -o json wake pve03 --check-only
 ```
 
 ## Node Details
@@ -35,5 +37,5 @@ rtk uv run python scripts/pve_wake.py --json
 - **IP**: `192.168.1.141`
 - **MAC Address**: `1c:69:7a:a6:86:d5`
 - **Broadcast IP**: `192.168.1.255`
-- **Port**: UDP 9 / 7
+- **WoL Relay**: `pve01` (configured in `~/.config/pvectl/config.toml`)
 - **Cluster**: Member of cluster `pxe01` with `pve01` and QDevice (`192.168.1.250`).

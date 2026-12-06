@@ -17,21 +17,22 @@ This command automates the workflow of committing local changes, pushing them to
    - **Step:** Commit the changes with a descriptive message (e.g., `chore(<app_name>): update configuration`).
    - **Step:** Push the changes to the remote repository (`git push origin main`).
 
-2. **Identify Remote Target:**
-   - **Step:** Use `mcp_pve03_list_containers` and `mcp_pve04_list_containers` to find the node and VMID for `<app_name>`.
-   - **Note:** If the app name in Proxmox differs from `<app_name>`, search for close matches.
+2. **Sync on Remote:**
+   - **Step:** Pull the repository inside the target LXC container via `pvectl` (pass `-n <node>` if `<app_name>` exists on multiple nodes):
+     ```bash
+     pvectl [-n <node>] exec <app_name> -- git -C /root/git/nicholaswilde/homelab pull
+     ```
 
-3. **Sync on Remote:**
-   - **Step:** SSH into the Proxmox node and execute a `git pull` inside the LXC container.
-   - **Command:** `ssh root@<node> "pct exec <vmid> -- git -C /root/git/nicholaswilde/homelab pull"`
-   - **Note:** The repository path might vary; default to `/root/git/nicholaswilde/homelab/`.
+3. **Restart Service:**
+   - **Step:** Identify the service name (usually `<app_name>.service` or `<app_name>`).
+   - **Step:** Restart the service inside the LXC container via `pvectl`:
+     ```bash
+     pvectl [-n <node>] exec <app_name> -- systemctl restart <service_name>
+     ```
 
-4. **Restart Service:**
-   - **Step:** Identify the service name (usually `<app_name>.service` or just `<app_name>`).
-   - **Step:** Execute a restart command inside the LXC container via SSH.
-   - **Command:** `ssh root@<node> "pct exec <vmid> -- systemctl restart <service_name>"`
-
-5. **Verify:**
-   - **Step:** Check the service status to ensure it restarted successfully.
-   - **Command:** `ssh root@<node> "pct exec <vmid> -- systemctl status <service_name>"`
-   - **Announce:** "Successfully synced and restarted `<app_name>` on `<node>` (VMID `<vmid>`)."
+4. **Verify:**
+   - **Step:** Check the service status to ensure it restarted successfully:
+     ```bash
+     pvectl [-n <node>] exec <app_name> -- systemctl is-active <service_name>
+     ```
+   - **Announce:** "Successfully synced and restarted `<app_name>`."
