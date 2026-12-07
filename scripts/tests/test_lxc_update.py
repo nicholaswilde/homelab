@@ -14,6 +14,7 @@ from lxc_update import (
     find_lxc_container,
     get_update_script_path,
     list_lxc_containers,
+    resolve_lxc_container,
     update_lxc,
 )
 
@@ -63,22 +64,33 @@ def test_get_update_script_path():
 
 
 def test_build_pvectl_exec_cmd():
-    """Verify pvectl exec command structure."""
-    cmd = build_pvectl_exec_cmd("pve04", 136, ["git", "-C", "/repo", "pull"])
-    assert cmd == ["pvectl", "-n", "pve04", "exec", "136", "--", "git", "-C", "/repo", "pull"]
+    """Verify pvectl exec command structure including --cwd."""
+    cmd = build_pvectl_exec_cmd("pve04", 136, ["git", "pull", "origin", "main"], cwd="/repo")
+    assert cmd == [
+        "pvectl",
+        "-n",
+        "pve04",
+        "exec",
+        "--cwd",
+        "/repo",
+        "136",
+        "--",
+        "git",
+        "pull",
+        "origin",
+        "main",
+    ]
 
 
 def test_build_pvectl_exec_cmd_stream_no_timeout():
-    """Verify streaming pvectl exec command with timeout disabled."""
+    """Verify streaming pvectl exec command relies on unbounded default timeout."""
     cmd = build_pvectl_exec_cmd(
-        "pve04", 136, ["bash", "/path/to/update.sh", "-v", "32.0.2"], stream=True, timeout=0
+        "pve04", 136, ["bash", "/path/to/update.sh", "-v", "32.0.2"], stream=True
     )
     assert cmd == [
         "pvectl",
         "-n",
         "pve04",
-        "-t",
-        "0",
         "exec",
         "--stream",
         "136",
@@ -105,8 +117,6 @@ def test_update_lxc_executes_streaming_pvectl(mock_find, mock_run):
         "pvectl",
         "-n",
         "pve04",
-        "-t",
-        "0",
         "exec",
         "--stream",
         "136",
@@ -118,19 +128,85 @@ def test_update_lxc_executes_streaming_pvectl(mock_find, mock_run):
     ]
 
 
-@patch("lxc_update.list_lxc_containers")
-def test_find_lxc_container(mock_list):
-    """Verify finding container by exact and normalized name."""
-    mock_list.return_value = json.loads(SAMPLE_PVECTL_LS_JSON)
-    assert find_lxc_container("drawio", nodes=["pve04"]) == ("pve04", 136, "drawio", "running")
-    assert find_lxc_container("omnitools", nodes=["pve04"]) == ("pve04", 104, "omni-tools", "running")
+def test_resolve_lxc_container_with_ip_and_nodes_filter():
+    """Verify resolve_lxc_container invokes pvectl resolve --type lxc --fuzzy --with-ip."""
+    payload = json.dumps(
+        {
+            "kind": "lxc",
+            "node": "pve04",
+            "vmid": 104,
+            "name": "omni-tools",
+            "status": "running",
+            "ip": "192.168.1.50",
+        }
+    )
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value = subprocess.CompletedProcess(
+            args=["pvectl"], returncode=0, stdout=payload, stderr=""
+        )
+        res = resolve_lxc_container("omnitools", nodes=["pve04"], with_ip=True)
+        assert mock_run.call_args.args[0] == [
+            "pvectl",
+            "-n",
+            "pve04",
+            "resolve",
+            "--type",
+            "lxc",
+            "--fuzzy",
+            "--with-ip",
+            "omnitools",
+            "-o",
+            "json",
+        ]
+        assert res == {
+            "node": "pve04",
+            "vmid": 104,
+            "name": "omni-tools",
+            "status": "running",
+            "ip": "192.168.1.50",
+        }
+
+        # Nodes filter excludes mismatched node
+        assert resolve_lxc_container("omnitools", nodes=["pve01", "pve03"], with_ip=True) is None
 
 
-@patch("lxc_update.list_lxc_containers")
-def test_find_lxc_container_not_found(mock_list):
-    """Verify returning None when container is not found on any node."""
-    mock_list.return_value = json.loads(SAMPLE_PVECTL_LS_JSON)
-    assert find_lxc_container("nonexistent", nodes=["pve04"]) is None
+def test_find_lxc_container():
+    """Verify finding container delegates to pvectl resolve."""
+    payload = json.dumps(
+        {
+            "kind": "lxc",
+            "node": "pve04",
+            "vmid": 136,
+            "name": "drawio",
+            "status": "running",
+        }
+    )
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value = subprocess.CompletedProcess(
+            args=["pvectl"], returncode=0, stdout=payload, stderr=""
+        )
+        assert find_lxc_container("drawio", nodes=["pve04"]) == ("pve04", 136, "drawio", "running")
+        assert mock_run.call_args.args[0] == [
+            "pvectl",
+            "-n",
+            "pve04",
+            "resolve",
+            "--type",
+            "lxc",
+            "--fuzzy",
+            "drawio",
+            "-o",
+            "json",
+        ]
+
+
+def test_find_lxc_container_not_found():
+    """Verify returning None when pvectl resolve exits non-zero."""
+    with patch("subprocess.run") as mock_run:
+        mock_run.return_value = subprocess.CompletedProcess(
+            args=["pvectl"], returncode=1, stdout="", stderr="not found"
+        )
+        assert find_lxc_container("nonexistent") is None
 
 
 @patch("lxc_update.find_lxc_container")

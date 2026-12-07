@@ -78,6 +78,56 @@ def list_lxc_containers(node: Optional[str] = None) -> List[Dict[str, Any]]:
     ]
 
 
+def resolve_lxc_container(
+    app_name: str,
+    node: Optional[str] = None,
+    nodes: Optional[List[str]] = None,
+    with_ip: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """Resolve an LXC container matching app_name via `pvectl resolve --type lxc --fuzzy`."""
+    effective_node = node
+    if effective_node is None and nodes is not None and len(nodes) == 1:
+        effective_node = nodes[0]
+
+    cmd = ["pvectl", *(["-n", effective_node] if effective_node else []), "resolve", "--type", "lxc", "--fuzzy"]
+    if with_ip:
+        cmd.append("--with-ip")
+    cmd.extend([app_name.strip(), "-o", "json"])
+
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except Exception as exc:
+        log_warn(f"Failed to run pvectl resolve: {exc}")
+        return None
+
+    if proc.returncode != 0:
+        return None
+
+    try:
+        data = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        log_warn(f"Invalid JSON from pvectl resolve: {exc}")
+        return None
+
+    resolved_node = str(data["node"])
+    if node is None and nodes is not None and resolved_node not in set(nodes):
+        return None
+
+    return {
+        "node": resolved_node,
+        "vmid": int(data["vmid"]),
+        "name": str(data["name"]).lower(),
+        "status": str(data["status"]).lower(),
+        "ip": data.get("ip"),
+    }
+
+
 def find_lxc_container(
     app_name: str,
     node: Optional[str] = None,
@@ -87,31 +137,10 @@ def find_lxc_container(
 
     Returns (node, vmid, container_name, status) or None if not found.
     """
-    containers = list_lxc_containers(node=node)
-    if node is None and nodes is not None:
-        allowed = set(nodes)
-        containers = [ct for ct in containers if ct["node"] in allowed]
-
-    target = app_name.lower().strip()
-
-    # Exact match first
-    for ct in containers:
-        if ct["name"] == target:
-            return ct["node"], ct["vmid"], ct["name"], ct["status"]
-
-    # Normalized match (ignore hyphens/underscores)
-    target_norm = target.replace("-", "").replace("_", "")
-    for ct in containers:
-        ct_norm = ct["name"].replace("-", "").replace("_", "")
-        if ct_norm == target_norm:
-            return ct["node"], ct["vmid"], ct["name"], ct["status"]
-
-    # Substring / partial match fallback
-    for ct in containers:
-        if target in ct["name"] or ct["name"] in target:
-            return ct["node"], ct["vmid"], ct["name"], ct["status"]
-
-    return None
+    ct = resolve_lxc_container(app_name, node=node, nodes=nodes, with_ip=False)
+    if not ct:
+        return None
+    return ct["node"], ct["vmid"], ct["name"], ct["status"]
 
 
 def get_update_script_path(app_name: str) -> str:
@@ -132,12 +161,15 @@ def build_pvectl_exec_cmd(
     *,
     stream: bool = False,
     timeout: Optional[int] = None,
+    cwd: Optional[str] = None,
 ) -> List[str]:
     """Construct `pvectl exec` command list."""
     cmd = ["pvectl", "-n", node]
     if timeout is not None:
         cmd.extend(["-t", str(timeout)])
     cmd.append("exec")
+    if cwd is not None:
+        cmd.extend(["--cwd", cwd])
     if stream:
         cmd.append("--stream")
     cmd.extend([str(vmid), "--", *inner_cmd])
@@ -178,7 +210,8 @@ def update_lxc(
         pull_cmd = build_pvectl_exec_cmd(
             node,
             vmid,
-            ["git", "-C", REMOTE_REPO_PATH, "pull", "origin", "main"],
+            ["git", "pull", "origin", "main"],
+            cwd=REMOTE_REPO_PATH,
         )
         if dry_run:
             log_info(f"[DRY-RUN] Would run: {' '.join(pull_cmd)}")
@@ -195,7 +228,7 @@ def update_lxc(
     if version:
         exec_args.extend(["-v", version])
 
-    update_cmd = build_pvectl_exec_cmd(node, vmid, exec_args, stream=True, timeout=0)
+    update_cmd = build_pvectl_exec_cmd(node, vmid, exec_args, stream=True)
 
     if dry_run:
         log_info(f"[DRY-RUN] Would execute: {' '.join(update_cmd)}")

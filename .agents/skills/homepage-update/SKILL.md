@@ -16,8 +16,8 @@ Syncs the `homepage` dashboard configuration via `pvectl` and restarts the servi
    - The local configuration is in `pve/homepage/config/`.
 
 2. **Sync Configuration:**
-   - The homepage LXC (vmid 110) on pve04 has the configs symlinked to `/root/git/nicholaswilde/homelab/pve/homepage/config/` (pass `-n pve04` to disambiguate from `pve03/117`).
-   - **Command:** `pvectl -n pve04 exec homepage -- git -C /root/git/nicholaswilde/homelab pull origin main`
+   - The homepage LXC (vmid 110) on pve04 has the configs symlinked to `/root/git/nicholaswilde/homelab/pve/homepage/config/` (pass `-n pve04` or configure `homepage = "pve04/110"` under `[aliases]` in `~/.config/pvectl/config.toml` to disambiguate from `pve03/117`).
+   - **Command:** `pvectl -n pve04 exec --cwd /root/git/nicholaswilde/homelab homepage -- git pull origin main`
 
 3. **Restart Service:**
    - **Command:** `pvectl -n pve04 exec homepage -- systemctl restart homepage`

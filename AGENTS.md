@@ -148,14 +148,15 @@ Always pass `--outdated-only --output plain` on `relwatch` (`check`, `notify`, `
 When configuring or modifying network settings on an OpenMediaVault (OMV) system, never edit `/etc/netplan` or `/etc/systemd/network` files directly, as they will be overwritten. Instead, read and update the OMV database using `omv-confdbadm` (e.g., `omv-confdbadm read conf.system.network.interface`). After updating the database, apply the changes by running `omv-salt deploy run systemd-networkd`.
 
 ## Proxmox CLI (`pvectl`)
-Global config lives at `~/.config/pvectl/config.toml` (`pve01`, `pve03`, `pve04`). Prefer `pvectl` over raw `ssh root@pve* "pct ..."` or Proxmox MCP polling:
+Global config lives at `~/.config/pvectl/config.toml` (`pve01`, `pve03`, `pve04`, optional `[aliases]` mapping `<name> = "<node>/<vmid|name>"`). Prefer `pvectl` over raw `ssh root@pve* "pct ..."` or Proxmox MCP polling:
 - `pvectl ls [--type node|lxc|vm] [--status running|stopped] [-o json|plain]` — list nodes and guests
-- `pvectl [-n <node>] [-t 0] exec [--stream] [--stdin] [--running] [--fuzzy] <target> -- <cmd...>` — run command inside LXC/VM (`-t 0` disables timeout for long builds; `-n` disambiguates duplicate names like `homepage`)
-- `pvectl [-n <node>] push [-m 0755] <local> <target>:<remote>` / `pull <target>:<remote> <local>` — copy files to/from LXC/VM
-- `pvectl node exec <node> [--stream] -- <cmd...>` — run command directly on Proxmox host node
-- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct rm --purge --force`)
+- `pvectl resolve [--type lxc|vm] [--running] [--fuzzy] [--with-ip] <target> [-o json]` — resolve guest owning node, metadata, and primary IP
+- `pvectl [-n <node>] exec [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin] [--running] [--fuzzy] <target> -- <cmd...>` — run command/script inside LXC/VM (`--stream` defaults timeout to `0` unless `-t` is set; `-n` or `[aliases]` disambiguates duplicate names like `homepage`)
+- `pvectl [-n <node>] push [--mkdir] [-r] [-m 0755] <local>... <target>:<remote>` / `pull [-r] <target>:<remote> <local>` — copy files/dirs to/from LXC/VM
+- `pvectl node <exec [--all] [--stream]|push [--all] [--mkdir] [-r]|pull [-r]|usb [node]>` — host commands, file transfers, and API USB listing
+- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|backup|restore|convert|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct backup --wait`, `ct restore --wait`, `ct convert --privileged|--unprivileged`, `ct rm --purge --force`)
 - `pvectl [-n <node>] vm <start|stop|shutdown|restart|status|config|set|clone|rm>` — QEMU VM lifecycle and config
-- `pvectl cluster status`, `pvectl storage [--active]`, `pvectl tasks [--errors]`, `pvectl snap <ls|create|rollback|del>`, `pvectl templates <ls|refresh>`
+- `pvectl cluster status`, `pvectl storage [--active]`, `pvectl tasks [--errors]`, `pvectl snap <ls|create|rollback|del>`, `pvectl templates <ls|refresh|upload|prune>`
 - `pvectl [-n <node>] ip <target> -o plain`, `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]`, `pvectl wake pve03 --wait`, `pvectl doctor`
 
 ## LXC Application Updates

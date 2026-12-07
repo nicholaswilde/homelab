@@ -130,10 +130,17 @@ def check_status(
         except json.JSONDecodeError:
             pass
 
-    rc_usb, out_usb, _ = run_pvectl(["node", "exec", pve_node, "--", "lsusb"])
-    if rc_usb == 0:
+    rc_usb, out_usb, _ = run_pvectl(["node", "usb", pve_node, "-o", "json"])
+    if rc_usb == 0 and out_usb:
         status["pve"]["reachable"] = True
-        status["pve"]["host_usb_detected"] = usb_id.lower() in out_usb.lower()
+        try:
+            usb_devices = json.loads(out_usb)
+            status["pve"]["host_usb_detected"] = any(
+                f"{d.get('vendid', '')}:{d.get('prodid', '')}".lower() == usb_id.lower()
+                for d in usb_devices
+            )
+        except json.JSONDecodeError:
+            pass
 
     # 2. Check OMV Guest VM in one pvectl exec call
     bind_script = "; ".join(

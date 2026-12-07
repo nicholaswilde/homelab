@@ -25,3 +25,10 @@ Trigger manual backups for specific applications or configurations.
 
 4. **Announce Completion:**
    - Inform the user that the backup is complete and which files were updated.
+
+## Full LXC Container Backups (`pvectl`)
+
+For full Proxmox LXC `vzdump` snapshots/archives (independent of app-level `task backup`):
+
+- Create backup: `pvectl [-n <node>] ct backup <target> --wait`
+- Restore backup: `pvectl [-n <node>] ct restore <vmid> <archive> --wait`

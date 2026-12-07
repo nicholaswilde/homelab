@@ -18,9 +18,9 @@ This command automates the workflow of committing local changes, pushing them to
    - **Step:** Push the changes to the remote repository (`git push origin main`).
 
 2. **Sync on Remote:**
-   - **Step:** Pull the repository inside the target LXC container via `pvectl` (pass `-n <node>` if `<app_name>` exists on multiple nodes):
+   - **Step:** Pull the repository inside the target LXC container via `pvectl` (pass `-n <node>` or configure `[aliases]` in `~/.config/pvectl/config.toml` if `<app_name>` exists on multiple nodes):
      ```bash
-     pvectl [-n <node>] exec <app_name> -- git -C /root/git/nicholaswilde/homelab pull
+     pvectl [-n <node>] exec --cwd /root/git/nicholaswilde/homelab <app_name> -- git pull
      ```
 
 3. **Restart Service:**

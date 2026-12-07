@@ -70,8 +70,22 @@ def test_check_status_healthy():
             return 0, json.dumps({"status": "running"}), ""
         if args == ["-n", "pve01", "vm", "config", "100", "-o", "json"]:
             return 0, json.dumps({"usb0": "host=0bc2:ab31"}), ""
-        if args == ["node", "exec", "pve01", "--", "lsusb"]:
-            return 0, "Bus 002 Device 002: ID 0bc2:ab31 Seagate", ""
+        if args == ["node", "usb", "pve01", "-o", "json"]:
+            return (
+                0,
+                json.dumps(
+                    [
+                        {
+                            "node": "pve01",
+                            "vendid": "0bc2",
+                            "prodid": "ab31",
+                            "manufacturer": "Seagate",
+                            "product": "Backup+ Desk",
+                        }
+                    ]
+                ),
+                "",
+            )
         if args[:4] == ["-n", "pve01", "exec", "100"]:
             return 0, omv_output, ""
         return 1, "", f"unexpected args: {args}"

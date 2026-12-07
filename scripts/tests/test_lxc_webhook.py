@@ -98,12 +98,12 @@ def test_get_container_ip(mock_run):
 
 @patch("subprocess.run")
 def test_run_pvectl_push(mock_run):
-    """Test pvectl push command construction with and without mode."""
+    """Test pvectl push command construction with mode, mkdir, and multi-file."""
     mock_run.return_value = subprocess.CompletedProcess(
         args=["pvectl"], returncode=0, stdout="", stderr=""
     )
     rc, _, _ = run_pvectl_push(
-        "pve04", 136, Path("/tmp/update.sh"), "/opt/update.sh", mode="0755"
+        "pve04", 136, Path("/tmp/update.sh"), "/opt/update.sh", mode="0755", mkdir=True
     )
     assert rc == 0
     assert mock_run.call_args.args[0] == [
@@ -113,13 +113,20 @@ def test_run_pvectl_push(mock_run):
         "-t",
         "30",
         "push",
+        "--mkdir",
         "-m",
         "0755",
         "/tmp/update.sh",
         "136:/opt/update.sh",
     ]
 
-    run_pvectl_push("pve04", 136, Path("/tmp/hooks.json"), "/opt/hooks.json")
+    run_pvectl_push(
+        "pve04",
+        136,
+        [Path("/tmp/hooks.json"), Path("/tmp/app.service")],
+        "/opt/",
+        mkdir=True,
+    )
     assert mock_run.call_args.args[0] == [
         "pvectl",
         "-n",
@@ -127,21 +134,47 @@ def test_run_pvectl_push(mock_run):
         "-t",
         "30",
         "push",
+        "--mkdir",
         "/tmp/hooks.json",
-        "136:/opt/hooks.json",
+        "/tmp/app.service",
+        "136:/opt/",
     ]
 
 
 @patch("lxc_webhook.run_pvectl_push")
 @patch("lxc_webhook.run_pvectl_exec")
 @patch("lxc_webhook.find_lxc_container")
-def test_deploy_webhook_service(mock_find, mock_pvectl, mock_push):
-    """Test deploying webhook service to running container."""
+def test_deploy_webhook_service(mock_find, mock_pvectl, mock_push, tmp_path, monkeypatch):
+    """Test deploying webhook service pushes files with --mkdir without separate mkdir exec."""
+    app_dir = tmp_path / "lxc" / "drawio"
+    app_dir.mkdir(parents=True)
+    (app_dir / "hooks.json").write_text("[]", encoding="utf-8")
+    (app_dir / "drawio-webhook.service").write_text("[Unit]\n", encoding="utf-8")
+    (app_dir / "update.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setattr("lxc_webhook.REPO_ROOT", tmp_path)
+
     mock_find.return_value = ("pve04", 136, "drawio", "running")
     mock_pvectl.return_value = (0, "active\n", "")
     mock_push.return_value = (0, "", "")
+
     ok = deploy_webhook_service("drawio", node="pve04")
     assert ok is True
+
+    # Ensure no mkdir -p exec call was made
+    for call in mock_pvectl.call_args_list:
+        assert call.args[2][:2] != ["mkdir", "-p"]
+
+    # Plain files pushed in one multi-file call with mkdir=True, update.sh with mode="0755"
+    assert mock_push.call_count == 2
+    first_call = mock_push.call_args_list[0]
+    assert first_call.args[2] == [app_dir / "hooks.json", app_dir / "drawio-webhook.service"]
+    assert first_call.args[3] == "/root/git/nicholaswilde/homelab/lxc/drawio/"
+    assert first_call.kwargs.get("mkdir") is True
+
+    second_call = mock_push.call_args_list[1]
+    assert second_call.args[2] == app_dir / "update.sh"
+    assert second_call.kwargs.get("mode") == "0755"
+    assert second_call.kwargs.get("mkdir") is True
 
 
 @patch("urllib.request.urlopen")
@@ -154,3 +187,26 @@ def test_test_webhook_listener_success(mock_urlopen):
 
     ok = trigger_webhook_test("testapp", ip="192.168.1.237")
     assert ok is True
+
+
+@patch("urllib.request.urlopen")
+@patch("lxc_webhook.get_container_ip")
+@patch("lxc_webhook.resolve_lxc_container")
+def test_trigger_webhook_test_uses_single_resolve_with_ip(mock_resolve, mock_get_ip, mock_urlopen):
+    """Verify trigger_webhook_test resolves container and IP in one resolve_lxc_container call."""
+    mock_resolve.return_value = {
+        "node": "pve04",
+        "vmid": 136,
+        "name": "drawio",
+        "status": "running",
+        "ip": "192.168.1.237",
+    }
+    mock_resp = MagicMock()
+    mock_resp.getcode.return_value = 200
+    mock_resp.read.return_value = b"Updating drawio..."
+    mock_urlopen.return_value.__enter__.return_value = mock_resp
+
+    ok = trigger_webhook_test("drawio", node="pve04")
+    assert ok is True
+    mock_resolve.assert_called_once_with("drawio", node="pve04", with_ip=True)
+    mock_get_ip.assert_not_called()

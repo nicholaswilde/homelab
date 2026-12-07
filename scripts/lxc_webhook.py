@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from typing import List, Optional, Tuple
+from typing import List, Optional, Sequence, Tuple, Union
 import urllib.error
 import urllib.request
 
@@ -24,7 +24,7 @@ REPO_ROOT = SCRIPT_DIR.parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.append(str(SCRIPT_DIR))
 
-from lxc_update import find_lxc_container
+from lxc_update import find_lxc_container, resolve_lxc_container
 
 # Catppuccin Mocha Colors
 BLUE = "\033[38;2;137;180;250m"
@@ -62,16 +62,21 @@ def log_success(msg: str) -> None:
 def run_pvectl_push(
     node: str,
     vmid: int,
-    local_path: Path,
+    local_path: Union[Path, Sequence[Path]],
     remote_path: str,
     mode: Optional[str] = None,
+    mkdir: bool = False,
     timeout: int = 30,
 ) -> Tuple[int, str, str]:
-    """Upload a local file into an LXC container via `pvectl push`."""
+    """Upload one or more local files into an LXC container via `pvectl push`."""
+    local_paths = [local_path] if isinstance(local_path, (Path, str)) else list(local_path)
     full_cmd = ["pvectl", "-n", node, "-t", str(timeout), "push"]
+    if mkdir:
+        full_cmd.append("--mkdir")
     if mode:
         full_cmd.extend(["-m", mode])
-    full_cmd.extend([str(local_path), f"{vmid}:{remote_path}"])
+    full_cmd.extend(str(p) for p in local_paths)
+    full_cmd.append(f"{vmid}:{remote_path}")
     try:
         proc = subprocess.run(
             full_cmd,
@@ -305,18 +310,27 @@ def deploy_webhook_service(
 
     # Sync local scaffolded files into container if present
     local_app_dir = REPO_ROOT / rel_path
-    run_pvectl_exec(pve_node, vmid, ["mkdir", "-p", remote_repo_dir])
-    for fname in ["hooks.json", "update.sh", service_filename]:
-        local_file = local_app_dir / fname
-        if local_file.is_file():
-            remote_target = f"{remote_repo_dir}/{fname}"
-            mode = "0755" if fname == "update.sh" else None
-            push_ret, _, push_err = run_pvectl_push(
-                pve_node, vmid, local_file, remote_target, mode=mode
-            )
-            if push_ret != 0:
-                log_error(f"Failed to push {fname} to {ct_name}: {push_err.strip()}")
-                return False
+    plain_files = [
+        local_app_dir / fname
+        for fname in ["hooks.json", service_filename]
+        if (local_app_dir / fname).is_file()
+    ]
+    if plain_files:
+        push_ret, _, push_err = run_pvectl_push(
+            pve_node, vmid, plain_files, f"{remote_repo_dir}/", mkdir=True
+        )
+        if push_ret != 0:
+            log_error(f"Failed to push {', '.join(f.name for f in plain_files)} to {ct_name}: {push_err.strip()}")
+            return False
+
+    update_sh = local_app_dir / "update.sh"
+    if update_sh.is_file():
+        push_ret, _, push_err = run_pvectl_push(
+            pve_node, vmid, update_sh, f"{remote_repo_dir}/update.sh", mode="0755", mkdir=True
+        )
+        if push_ret != 0:
+            log_error(f"Failed to push update.sh to {ct_name}: {push_err.strip()}")
+            return False
 
     setup_cmd = (
         f"cp {remote_service_file} /etc/systemd/system/ && "
@@ -348,12 +362,11 @@ def trigger_webhook_test(
     """Send an HTTP POST test trigger to the application's webhook listener."""
     target_ip = ip
     if not target_ip:
-        found = find_lxc_container(app_name, node)
-        if not found:
+        resolved = resolve_lxc_container(app_name, node=node, with_ip=True)
+        if not resolved:
             log_error(f"Container '{app_name}' not found to determine IP.")
             return False
-        pve_node, vmid, ct_name, _ = found
-        target_ip = get_container_ip(pve_node, vmid)
+        target_ip = resolved.get("ip") or get_container_ip(resolved["node"], resolved["vmid"])
 
     if not target_ip:
         log_error(f"Could not determine IP address for '{app_name}'.")
@@ -423,13 +436,13 @@ def register_cd_watch(
     watch_title = title or f"release-{app_name}"
     atom_url = feed_url or f"https://github.com/{repo.strip()}/releases.atom"
 
-    found = find_lxc_container(app_name, node)
-    if not found:
+    resolved = resolve_lxc_container(app_name, node=node, with_ip=True)
+    if not resolved:
         log_error(f"Could not find container for '{app_name}' to discover IP.")
         return False
 
-    pve_node, vmid, ct_name, _ = found
-    target_ip = get_container_ip(pve_node, vmid)
+    pve_node, vmid, ct_name = resolved["node"], resolved["vmid"], resolved["name"]
+    target_ip = resolved.get("ip") or get_container_ip(pve_node, vmid)
     if not target_ip:
         log_error(f"Could not retrieve IPv4 address for container '{ct_name}'.")
         return False

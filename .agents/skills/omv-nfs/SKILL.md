@@ -41,9 +41,9 @@ rtk uv run python scripts/omv_nfs.py --fix
 - **NFS Service**: `nfs-server.service` (listening on port `2049`)
 
 ## Manual Recovery Steps (if needed without script)
-1. Verify USB visibility on Proxmox host:
+1. Verify USB visibility on Proxmox host (API-backed, no SSH required):
    ```bash
-   pvectl node exec pve01 -- lsusb | grep 0bc2:ab31
+   pvectl node usb pve01
    ```
 2. If attached to host but missing in VM, attach USB passthrough:
    ```bash

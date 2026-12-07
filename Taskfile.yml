@@ -207,6 +207,11 @@ tasks:
     cmds:
       - pvectl tasks --errors --limit 20 {{.CLI_ARGS}}
 
+  pve:usb:
+    desc: Inspect host USB devices across Proxmox nodes via pvectl
+    cmds:
+      - pvectl node usb {{.CLI_ARGS}}
+
   pve:templates:
     desc: List available LXC OS templates across Proxmox nodes
     cmds:
@@ -216,6 +221,16 @@ tasks:
     desc: Rebuild and sanitize updated LXC OS template on target node
     cmds:
       - pvectl -n {{.NODE | default "pve04"}} templates refresh {{.CLI_ARGS}}
+
+  pve:templates:upload:
+    desc: Upload local LXC OS template archive to Proxmox node storage
+    cmds:
+      - pvectl templates upload {{.CLI_ARGS}}
+
+  pve:templates:prune:
+    desc: Prune older LXC OS templates while keeping newest N per node/storage
+    cmds:
+      - pvectl templates prune --keep {{.KEEP | default "2"}} {{.CLI_ARGS}}
 
   check:apps:
     desc: Check installed vs upstream versions for homelab apps
@@ -233,7 +248,7 @@ tasks:
         END{
           if(i && c){
             s=(i==c ? "up-to-date" : "outdated");
-            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tpvectl -n pve01 -t 0 exec --stream omv -- omv-upgrade\n", i, c, s
+            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tpvectl -n pve01 exec --stream omv -- omv-upgrade\n", i, c, s
           }
         }'
         || printf 'openmediavault\tvms\tomv\t-\t-\terror\tpvectl exec failed\n'
@@ -249,7 +264,7 @@ tasks:
         /Installed:/{i=$2} /Candidate:/{c=$2}
         END{
           if(i && c && i!=c)
-            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tpvectl -n pve01 -t 0 exec --stream omv -- omv-upgrade\n", i, c
+            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tpvectl -n pve01 exec --stream omv -- omv-upgrade\n", i, c
         }'
         || printf 'openmediavault\tvms\tomv\t-\t-\terror\tpvectl exec failed\n'
 
