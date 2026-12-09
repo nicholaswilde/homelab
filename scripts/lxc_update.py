@@ -167,7 +167,7 @@ def build_pvectl_exec_cmd(
     cmd = ["pvectl", "-n", node]
     if timeout is not None:
         cmd.extend(["-t", str(timeout)])
-    cmd.append("exec")
+    cmd.extend(["exec", "--type", "lxc"])
     if cwd is not None:
         cmd.extend(["--cwd", cwd])
     if stream:

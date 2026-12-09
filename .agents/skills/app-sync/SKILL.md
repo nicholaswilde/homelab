@@ -18,21 +18,21 @@ This command automates the workflow of committing local changes, pushing them to
    - **Step:** Push the changes to the remote repository (`git push origin main`).
 
 2. **Sync on Remote:**
-   - **Step:** Pull the repository inside the target LXC container via `pvectl` (pass `-n <node>` or configure `[aliases]` in `~/.config/pvectl/config.toml` if `<app_name>` exists on multiple nodes):
+   - **Step:** Pull the repository inside the target LXC container via `pvectl` (pass `-n <node>` or configure `[aliases]` in `~/.config/pvectl/config.toml` — verified by `pvectl doctor` — if `<app_name>` exists on multiple nodes; `-n <node> exec --type lxc <vmid>` skips API discovery):
      ```bash
-     pvectl [-n <node>] exec --cwd /root/git/nicholaswilde/homelab <app_name> -- git pull
+     pvectl [-n <node>] exec --type lxc --cwd /root/git/nicholaswilde/homelab <app_name> -- git pull
      ```
 
 3. **Restart Service:**
    - **Step:** Identify the service name (usually `<app_name>.service` or `<app_name>`).
    - **Step:** Restart the service inside the LXC container via `pvectl`:
      ```bash
-     pvectl [-n <node>] exec <app_name> -- systemctl restart <service_name>
+     pvectl [-n <node>] exec --type lxc <app_name> -- systemctl restart <service_name>
      ```
 
 4. **Verify:**
    - **Step:** Check the service status to ensure it restarted successfully:
      ```bash
-     pvectl [-n <node>] exec <app_name> -- systemctl is-active <service_name>
+     pvectl [-n <node>] exec --type lxc <app_name> -- systemctl is-active <service_name>
      ```
    - **Announce:** "Successfully synced and restarted `<app_name>`."

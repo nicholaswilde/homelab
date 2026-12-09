@@ -42,6 +42,7 @@ based on existing templates and project engineering standards.
    - Optional LXC container provisioning via `pvectl`:
      ```bash
      pvectl -n <node> ct create <app_name> --pin-dhcp --bootstrap --password-cmd "pass show proxmox/lxc-default-password" [--dry-run]
+     pvectl -n <node> ct wait <app_name> --ip --ready
      ```
 
 6. **Track via GitHub Issue (Optional):**

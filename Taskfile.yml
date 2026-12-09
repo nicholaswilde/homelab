@@ -220,7 +220,12 @@ tasks:
   pve:templates:refresh:
     desc: Rebuild and sanitize updated LXC OS template on target node
     cmds:
-      - pvectl -n {{.NODE | default "pve04"}} templates refresh {{.CLI_ARGS}}
+      - pvectl -n {{.NODE | default "pve04"}} templates refresh {{if .KEEP}}--prune-keep {{.KEEP}} {{end}}{{.CLI_ARGS}}
+
+  pve:templates:refresh:all:
+    desc: Rebuild, sanitize, and prune LXC OS templates across all configured nodes
+    cmds:
+      - pvectl --concurrency 1 templates refresh --all --prune-keep {{.KEEP | default "2"}} {{.CLI_ARGS}}
 
   pve:templates:upload:
     desc: Upload local LXC OS template archive to Proxmox node storage
@@ -242,13 +247,13 @@ tasks:
     silent: true
     cmds:
       - >-
-        out=$(pvectl -n pve01 -t 5 exec omv -- apt-cache policy openmediavault 2>/dev/null)
+        out=$(pvectl -n pve01 -t 5 exec --type vm omv -- apt-cache policy openmediavault 2>/dev/null)
         && printf '%s\n' "$out" | awk '
         /Installed:/{i=$2} /Candidate:/{c=$2}
         END{
           if(i && c){
             s=(i==c ? "up-to-date" : "outdated");
-            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tpvectl -n pve01 exec --stream omv -- omv-upgrade\n", i, c, s
+            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tpvectl -n pve01 exec --type vm --stream omv -- omv-upgrade\n", i, c, s
           }
         }'
         || printf 'openmediavault\tvms\tomv\t-\t-\terror\tpvectl exec failed\n'
@@ -259,12 +264,12 @@ tasks:
     cmds:
       - relwatch check --group apps --outdated-only --output plain
       - >-
-        out=$(pvectl -n pve01 -t 5 exec omv -- apt-cache policy openmediavault 2>/dev/null)
+        out=$(pvectl -n pve01 -t 5 exec --type vm omv -- apt-cache policy openmediavault 2>/dev/null)
         && printf '%s\n' "$out" | awk '
         /Installed:/{i=$2} /Candidate:/{c=$2}
         END{
           if(i && c && i!=c)
-            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tpvectl -n pve01 exec --stream omv -- omv-upgrade\n", i, c
+            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tpvectl -n pve01 exec --type vm --stream omv -- omv-upgrade\n", i, c
         }'
         || printf 'openmediavault\tvms\tomv\t-\t-\terror\tpvectl exec failed\n'
 

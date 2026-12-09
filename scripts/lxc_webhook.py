@@ -70,7 +70,7 @@ def run_pvectl_push(
 ) -> Tuple[int, str, str]:
     """Upload one or more local files into an LXC container via `pvectl push`."""
     local_paths = [local_path] if isinstance(local_path, (Path, str)) else list(local_path)
-    full_cmd = ["pvectl", "-n", node, "-t", str(timeout), "push"]
+    full_cmd = ["pvectl", "-n", node, "-t", str(timeout), "push", "--type", "lxc"]
     if mkdir:
         full_cmd.append("--mkdir")
     if mode:
@@ -96,7 +96,7 @@ def run_pvectl_exec(
     node: str, vmid: int, cmd_args: List[str], timeout: int = 15
 ) -> Tuple[int, str, str]:
     """Execute command inside LXC container via `pvectl exec`."""
-    full_cmd = ["pvectl", "-n", node, "-t", str(timeout), "exec", str(vmid), "--", *cmd_args]
+    full_cmd = ["pvectl", "-n", node, "-t", str(timeout), "exec", "--type", "lxc", str(vmid), "--", *cmd_args]
     try:
         proc = subprocess.run(
             full_cmd,

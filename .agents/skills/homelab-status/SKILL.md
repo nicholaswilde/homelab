@@ -10,7 +10,8 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
 ## Protocol
 
 1. **Check Proxmox Status:**
-   - Run `pvectl ls --type node` to check status and resource usage across `pve01`, `pve03`, and `pve04`.
+   - Run `pvectl doctor` to verify API reachability, tokens, SSH connectivity, and configured `[aliases]`.
+   - Run `pvectl ls --type node` to check status and resource usage across `pve01`, `pve03`, and `pve04` (full `pvectl ls` also surfaces configured guest aliases).
    - Run `pvectl cluster status` to verify `pxe01` quorum and member votes.
    - Run `pvectl storage --active` to verify storage pool capacity and availability.
    - Run `pvectl ls --status stopped` to spot unexpectedly stopped LXCs/VMs.

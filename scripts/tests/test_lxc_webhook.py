@@ -10,6 +10,7 @@ from lxc_webhook import (
     generate_hooks_json,
     generate_service_unit,
     get_container_ip,
+    run_pvectl_exec,
     run_pvectl_push,
     scaffold_taskfile_targets,
     scaffold_webhook_files,
@@ -113,6 +114,8 @@ def test_run_pvectl_push(mock_run):
         "-t",
         "30",
         "push",
+        "--type",
+        "lxc",
         "--mkdir",
         "-m",
         "0755",
@@ -134,10 +137,37 @@ def test_run_pvectl_push(mock_run):
         "-t",
         "30",
         "push",
+        "--type",
+        "lxc",
         "--mkdir",
         "/tmp/hooks.json",
         "/tmp/app.service",
         "136:/opt/",
+    ]
+
+
+@patch("subprocess.run")
+def test_run_pvectl_exec(mock_run):
+    """Test pvectl exec command construction uses --type lxc fast-path."""
+    mock_run.return_value = subprocess.CompletedProcess(
+        args=["pvectl"], returncode=0, stdout="/usr/bin/webhook\n", stderr=""
+    )
+    rc, stdout, _ = run_pvectl_exec("pve04", 136, ["which", "webhook"])
+    assert rc == 0
+    assert stdout.strip() == "/usr/bin/webhook"
+    assert mock_run.call_args.args[0] == [
+        "pvectl",
+        "-n",
+        "pve04",
+        "-t",
+        "15",
+        "exec",
+        "--type",
+        "lxc",
+        "136",
+        "--",
+        "which",
+        "webhook",
     ]
 
 

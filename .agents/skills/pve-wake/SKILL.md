@@ -33,6 +33,9 @@ pvectl -o json wake pve03 --check-only
 
 # Verify cluster quorum and votes after wake
 pvectl cluster status
+
+# Wait for a guest on pve03 to boot, acquire IP, and accept commands
+pvectl -n pve03 ct wait <target> --ip --ready
 ```
 
 ## Node Details

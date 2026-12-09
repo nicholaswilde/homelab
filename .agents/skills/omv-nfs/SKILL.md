@@ -41,19 +41,23 @@ rtk uv run python scripts/omv_nfs.py --fix
 - **NFS Service**: `nfs-server.service` (listening on port `2049`)
 
 ## Manual Recovery Steps (if needed without script)
-1. Verify USB visibility on Proxmox host (API-backed, no SSH required):
+1. Ensure OMV VM is running and ready (if stopped after a power outage):
+   ```bash
+   pvectl -n pve01 vm start 100 && pvectl -n pve01 vm wait 100 --ip --ready
+   ```
+2. Verify USB visibility on Proxmox host (API-backed, no SSH required):
    ```bash
    pvectl node usb pve01
    ```
-2. If attached to host but missing in VM, attach USB passthrough:
+3. If attached to host but missing in VM, attach USB passthrough:
    ```bash
    pvectl -n pve01 vm set 100 usb0=host=0bc2:ab31
    ```
-3. Inside OMV guest, remount filesystems:
+4. Inside OMV guest, remount filesystems:
    ```bash
-   pvectl -n pve01 exec omv -- mount -a
+   pvectl -n pve01 exec --type vm omv -- mount -a
    ```
-4. Start NFS server and verify exports:
+5. Start NFS server and verify exports:
    ```bash
-   pvectl -n pve01 exec omv -- bash -c 'systemctl start nfs-server && exportfs -v'
+   pvectl -n pve01 exec --type vm omv -- bash -c 'systemctl start nfs-server && exportfs -v'
    ```

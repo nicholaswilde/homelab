@@ -148,16 +148,16 @@ Always pass `--outdated-only --output plain` on `relwatch` (`check`, `notify`, `
 When configuring or modifying network settings on an OpenMediaVault (OMV) system, never edit `/etc/netplan` or `/etc/systemd/network` files directly, as they will be overwritten. Instead, read and update the OMV database using `omv-confdbadm` (e.g., `omv-confdbadm read conf.system.network.interface`). After updating the database, apply the changes by running `omv-salt deploy run systemd-networkd`.
 
 ## Proxmox CLI (`pvectl`)
-Global config lives at `~/.config/pvectl/config.toml` (`pve01`, `pve03`, `pve04`, optional `[aliases]` mapping `<name> = "<node>/<vmid|name>"`). Prefer `pvectl` over raw `ssh root@pve* "pct ..."` or Proxmox MCP polling:
-- `pvectl ls [--type node|lxc|vm] [--status running|stopped] [-o json|plain]` — list nodes and guests
+Global config lives at `~/.config/pvectl/config.toml` (`pve01`, `pve03`, `pve04`, optional `token_cmd`, `guest_cache_ttl`, and `[aliases]` mapping `<name> = "<node>/<vmid|name>"`). Prefer `pvectl` over raw `ssh root@pve* "pct ..."` or Proxmox MCP polling:
+- `pvectl ls [--type node|lxc|vm] [--status running|stopped] [-o json|plain]` — list nodes, guests, and configured aliases
 - `pvectl resolve [--type lxc|vm] [--running] [--fuzzy] [--with-ip] <target> [-o json]` — resolve guest owning node, metadata, and primary IP
-- `pvectl [-n <node>] exec [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin] [--running] [--fuzzy] <target> -- <cmd...>` — run command/script inside LXC/VM (`--stream` defaults timeout to `0` unless `-t` is set; `-n` or `[aliases]` disambiguates duplicate names like `homepage`)
-- `pvectl [-n <node>] push [--mkdir] [-r] [-m 0755] <local>... <target>:<remote>` / `pull [-r] <target>:<remote> <local>` — copy files/dirs to/from LXC/VM
-- `pvectl node <exec [--all] [--stream]|push [--all] [--mkdir] [-r]|pull [-r]|usb [node]>` — host commands, file transfers, and API USB listing
-- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|backup|restore|convert|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct backup --wait`, `ct restore --wait`, `ct convert --privileged|--unprivileged`, `ct rm --purge --force`)
-- `pvectl [-n <node>] vm <start|stop|shutdown|restart|status|config|set|clone|rm>` — QEMU VM lifecycle and config
-- `pvectl cluster status`, `pvectl storage [--active]`, `pvectl tasks [--errors]`, `pvectl snap <ls|create|rollback|del>`, `pvectl templates <ls|refresh|upload|prune>`
-- `pvectl [-n <node>] ip <target> -o plain`, `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]`, `pvectl wake pve03 --wait`, `pvectl doctor`
+- `pvectl [-n <node>] exec [--type lxc|vm] [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin] [--running] [--fuzzy] <target> -- <cmd...>` — run command/script inside LXC/VM (`-n <node> exec --type lxc <vmid>` skips API discovery; `--script` stages via stdin with CRLF normalization; `--stream` defaults timeout to `0` unless `-t` is set; `-n` or `[aliases]` disambiguates duplicate names like `homepage`)
+- `pvectl [-n <node>] push [--type lxc|vm] [--mkdir] [-r] [-m 0755] <local>... <target>:<remote>` / `pull [--type lxc|vm] [-r] <target>:<remote> <local>` — copy files/dirs to/from LXC/VM (resolves QEMU VM IPs via guest agent)
+- `pvectl node <exec [--all] [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin]|push [--all] [--mkdir] [-r]|pull [-r]|usb [node]>` — host commands, file transfers, and API USB listing
+- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|backup|restore|convert|wait|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct backup --wait`, `ct restore --wait`, `ct convert --privileged|--unprivileged`, `ct wait [--ip] [--ready]`, `ct rm --purge --force`)
+- `pvectl [-n <node>] vm <start|stop|shutdown|restart|status|config|set|clone|wait|rm>` — QEMU VM lifecycle and config (`vm wait [--ip] [--ready]`)
+- `pvectl cluster status`, `pvectl storage [--active]`, `pvectl tasks [--errors]`, `pvectl snap <ls|create|rollback|del>`, `pvectl templates <ls|refresh [--all] [--prune-keep <N>]|upload|prune>`
+- `pvectl [-n <node>] ip <target> -o plain`, `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]`, `pvectl wake pve03 --wait`, `pvectl doctor` (verifies API, tokens, SSH, and `[aliases]`)
 
 ## LXC Application Updates
 When asked to update LXC web applications, run `scripts/lxc_update.py` directly with `rtk` without probing nodes or manual container inspection:

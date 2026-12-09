@@ -162,7 +162,7 @@ def check_status(
         f"echo '---'; "
         f"{bind_script}"
     )
-    rc, stdout, _ = run_pvectl(["-n", pve_node, "exec", guest_target, "--", "sh", "-c", omv_cmd])
+    rc, stdout, _ = run_pvectl(["-n", pve_node, "exec", "--type", "vm", guest_target, "--", "sh", "-c", omv_cmd])
     if rc == 0:
         status["omv"]["reachable"] = True
         parts = [p.strip() for p in stdout.split("---")]
@@ -236,7 +236,7 @@ def fix_omv(
     # 2. Remount all fstab filesystems on OMV (base partition + bind mounts)
     if not (omv_info.get("base_mounted") and omv_info.get("all_bind_mounts_ok")):
         log_info("Remounting filesystems on OMV (`mount -a`)...")
-        rc, _, stderr = run_pvectl(["-n", pve_node, "exec", guest_target, "--", "mount", "-a"])
+        rc, _, stderr = run_pvectl(["-n", pve_node, "exec", "--type", "vm", guest_target, "--", "mount", "-a"])
         if rc == 0:
             actions_taken.append("Executed `mount -a` to mount storage and /export bind paths")
         else:
@@ -245,7 +245,7 @@ def fix_omv(
     # 3. Start or restart NFS service
     log_info("Starting NFS server service on OMV...")
     rc, _, stderr = run_pvectl(
-        ["-n", pve_node, "exec", guest_target, "--", "systemctl", "restart", "nfs-server"]
+        ["-n", pve_node, "exec", "--type", "vm", guest_target, "--", "systemctl", "restart", "nfs-server"]
     )
     if rc == 0:
         actions_taken.append("Restarted `nfs-server.service`")

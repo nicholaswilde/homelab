@@ -20,8 +20,9 @@
 - `task pve:storage`: Inspect active Proxmox storage pools and capacity.
 - `task pve:tasks`: List recent failed Proxmox node tasks.
 - `task pve:templates`: List available LXC OS templates across nodes.
-- `task pve:templates:refresh`: Rebuild and sanitize LXC OS template on target node (`NODE=pve04`).
-- `task pve:doctor`: Verify Proxmox API reachability, tokens, and SSH connectivity.
+- `task pve:templates:refresh`: Rebuild and sanitize LXC OS template on target node (`NODE=pve04`, optional `KEEP=2`).
+- `task pve:templates:refresh:all`: Rebuild, sanitize, and prune LXC OS templates across all configured nodes (`KEEP=2`, `--concurrency 1`).
+- `task pve:doctor`: Verify Proxmox API reachability, tokens, SSH connectivity, and `[aliases]`.
 - `task pve:logs`: Fetch recent Proxmox node syslog entries.
 - `task check:apps`: Check installed vs upstream versions for homelab apps (`relwatch check --group apps`).
 - `task check:tools`: Check installed vs upstream versions for local tools (`relwatch check --group local`).
@@ -42,6 +43,7 @@
 - Wake/verify node: `pvectl wake pve03 --wait` (or `task pve:wake`).
 - Check status only: `pvectl wake pve03 --check-only`.
 - Verify cluster quorum: `pvectl cluster status` (or `task pve:cluster`).
+- Wait for guest readiness: `pvectl -n <node> ct wait <target> --ip --ready` (or `vm wait`; `-n <node> exec --type lxc <vmid>` skips API discovery).
 - Skill: `.agents/skills/pve-wake/SKILL.md`.
 
 ## LXC Application Version Check & Updates

@@ -50,7 +50,7 @@ def check_traefik_consistency():
     log_info(f"Found {len(local_files)} configuration files in repository.")
 
     remote_out = run_command(
-        ["pvectl", "exec", "traefik", "--", "ls", "-1", "/etc/traefik/conf.d/"]
+        ["pvectl", "exec", "--type", "lxc", "traefik", "--", "ls", "-1", "/etc/traefik/conf.d/"]
     )
     if remote_out is None:
         log_warn("Could not list /etc/traefik/conf.d/ on traefik via pvectl.")

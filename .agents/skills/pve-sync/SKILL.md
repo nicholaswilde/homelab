@@ -14,7 +14,7 @@ Trigger synchronization tasks and verify that DNS rewrites and configurations ar
    - Announce: "AdGuard Home synchronization triggered via MCP."
 
 2. **Verify Traefik Configuration Consistency:**
-   - Inspect YAML configuration files in `/etc/traefik/conf.d/` via `pvectl exec traefik -- ls -1 /etc/traefik/conf.d/` (and compare against `pve/traefik/conf.d/`).
+   - Inspect YAML configuration files in `/etc/traefik/conf.d/` via `pvectl exec --type lxc traefik -- ls -1 /etc/traefik/conf.d/` (and compare against `pve/traefik/conf.d/`).
    - Summarize any discrepancies (missing files, different contents).
    - Announce: "Traefik configuration consistency check complete."
 

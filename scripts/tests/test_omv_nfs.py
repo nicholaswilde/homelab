@@ -86,7 +86,7 @@ def test_check_status_healthy():
                 ),
                 "",
             )
-        if args[:4] == ["-n", "pve01", "exec", "100"]:
+        if args[:6] == ["-n", "pve01", "exec", "--type", "vm", "100"]:
             return 0, omv_output, ""
         return 1, "", f"unexpected args: {args}"
 
@@ -141,6 +141,8 @@ def test_fix_omv():
             "-n",
             "pve01",
             "exec",
+            "--type",
+            "vm",
             "100",
             "--",
             "mount",
@@ -150,6 +152,8 @@ def test_fix_omv():
             "-n",
             "pve01",
             "exec",
+            "--type",
+            "vm",
             "100",
             "--",
             "systemctl",
