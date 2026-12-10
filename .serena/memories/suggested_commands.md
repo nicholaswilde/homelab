@@ -43,7 +43,7 @@
 - Wake/verify node: `pvectl wake pve03 --wait` (or `task pve:wake`).
 - Check status only: `pvectl wake pve03 --check-only`.
 - Verify cluster quorum: `pvectl cluster status` (or `task pve:cluster`).
-- Wait for guest readiness: `pvectl -n <node> ct wait <target> --ip --ready` (or `vm wait`; `-n <node> exec --type lxc <vmid>` skips API discovery).
+- Wait for guest readiness: `pvectl -n <node> ct wait <target> --ip --ready [--port <N>]` (or `vm wait`; `--status stopped` waits for shutdown; `-n <node> exec|ip --type lxc <vmid>` skips API).
 - Skill: `.agents/skills/pve-wake/SKILL.md`.
 
 ## LXC Application Version Check & Updates

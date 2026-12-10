@@ -64,14 +64,16 @@ Boundaries: code/commits/PRs written normal.
 
 <!-- context-mode-begin -->
 ## Context-Mode Routing Guidelines
-- **Derive, Do Not Dump**: Do NOT use `ctx_execute_file` or `ctx_execute` to dump whole file or full config. Print only specific value, matches, count, or known line range needed.
-- **Tool Call Surface**: When using MCP wrappers, call `call_mcp_tool` with `ServerName: "context-mode_context-mode"` (or `"context-mode"`) and `ToolName: "ctx_execute"`, `"ctx_execute_file"`, `"ctx_batch_execute"`, `"ctx_fetch_and_index"`, `"ctx_search"`, or `"ctx_index"`.
+
+- **Derive, Do Not Dump**: Do NOT use `ctx_execute` (with or without `file`) to dump whole file or full config. Print only specific value, matches, count, or known line range needed.
+- **Tool Call Surface**: When using MCP wrappers, call `call_mcp_tool` with `ServerName: "context-mode_context-mode"` (or `"context-mode"`) and `ToolName: "ctx_execute"`, `"ctx_batch"`, `"ctx_index"`, `"ctx_search"`, `"ctx_resume"`, `"ctx_stats"`, or `"ctx_doctor"`.
+- **Plugin MCP Server**: Retain plugin MCP server; do not duplicate `context-mode` in `mcp_config.json`.
 - **Mandatory Routing**:
   - For analyze/count/filter/compare/search/parse/transform tasks, write code with `ctx_execute` and print only final answer.
-  - For analyzing/exploring inside file, use `ctx_execute_file`. Use native `read_file` only when editing requires exact bytes or small known range.
-  - Use `ctx_batch_execute` for multi-command repository reconnaissance.
+  - For analyzing/exploring inside file, use `ctx_execute` with `file` param (pass absolute path if MCP CWD differs from repo root). Use native `read_file` only when editing requires exact bytes or small known range.
+  - Use `ctx_batch` for multi-command repository reconnaissance.
   - Use `ctx_execute` for shell commands whose output may exceed short fixed answer.
-  - Use `ctx_fetch_and_index` for web content, then `ctx_search` to query it.
+  - Use `ctx_index` (`url`) for web content, then `ctx_search` to query it.
   - Return only derived answers, concise summaries, selected snippets, or file paths.
 <!-- context-mode-end -->
 
@@ -154,10 +156,10 @@ Global config lives at `~/.config/pvectl/config.toml` (`pve01`, `pve03`, `pve04`
 - `pvectl [-n <node>] exec [--type lxc|vm] [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin] [--running] [--fuzzy] <target> -- <cmd...>` — run command/script inside LXC/VM (`-n <node> exec --type lxc <vmid>` skips API discovery; `--script` stages via stdin with CRLF normalization; `--stream` defaults timeout to `0` unless `-t` is set; `-n` or `[aliases]` disambiguates duplicate names like `homepage`)
 - `pvectl [-n <node>] push [--type lxc|vm] [--mkdir] [-r] [-m 0755] <local>... <target>:<remote>` / `pull [--type lxc|vm] [-r] <target>:<remote> <local>` — copy files/dirs to/from LXC/VM (resolves QEMU VM IPs via guest agent)
 - `pvectl node <exec [--all] [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin]|push [--all] [--mkdir] [-r]|pull [-r]|usb [node]>` — host commands, file transfers, and API USB listing
-- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|backup|restore|convert|wait|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct backup --wait`, `ct restore --wait`, `ct convert --privileged|--unprivileged`, `ct wait [--ip] [--ready]`, `ct rm --purge --force`)
-- `pvectl [-n <node>] vm <start|stop|shutdown|restart|status|config|set|clone|wait|rm>` — QEMU VM lifecycle and config (`vm wait [--ip] [--ready]`)
+- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|backup|restore|convert|wait|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct backup --wait`, `ct restore --wait`, `ct convert --privileged|--unprivileged`, `ct wait [--status running|stopped] [--ip] [--ready] [--port <N>]...`, `ct rm --purge --force`; `-n <node>` + numeric `<vmid>` skips guest discovery)
+- `pvectl [-n <node>] vm <start|stop|shutdown|restart|status|config|set|clone|wait|rm>` — QEMU VM lifecycle and config (`vm wait [--status running|stopped] [--ip] [--ready] [--port <N>]...`; `-n <node>` + numeric `<vmid>` skips guest discovery)
 - `pvectl cluster status`, `pvectl storage [--active]`, `pvectl tasks [--errors]`, `pvectl snap <ls|create|rollback|del>`, `pvectl templates <ls|refresh [--all] [--prune-keep <N>]|upload|prune>`
-- `pvectl [-n <node>] ip <target> -o plain`, `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]`, `pvectl wake pve03 --wait`, `pvectl doctor` (verifies API, tokens, SSH, and `[aliases]`)
+- `pvectl [-n <node>] ip [--type lxc|vm] <target> -o plain` (`-n <node> ip --type lxc <vmid>` skips API), `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]`, `pvectl wake pve03 --wait`, `pvectl doctor` (verifies API, tokens, SSH, and `[aliases]`)
 
 ## LXC Application Updates
 When asked to update LXC web applications, run `scripts/lxc_update.py` directly with `rtk` without probing nodes or manual container inspection:
@@ -207,5 +209,5 @@ Prefix shell commands with `rtk` whenever a filter exists to save context tokens
 - **Search**: `rtk rg <pattern>` (preferred over grep).
 - **Build & Tests**: `rtk test <cmd>`, `rtk err <cmd>`.
 - **Tooling**: `rtk uv run <script>`, `rtk npx <cmd>`.
-- **Sandbox Exception**: Inside `ctx_execute` / `ctx_batch_execute` sandbox code, skip `rtk` (only printed output enters context). Drop `rtk` when exact raw bytes or patch required (`git diff` patch).
+- **Sandbox Exception**: Inside `ctx_execute` / `ctx_batch` sandbox code, skip `rtk` (only printed output enters context). Drop `rtk` when exact raw bytes or patch required (`git diff` patch).
 <!-- rtk-end -->

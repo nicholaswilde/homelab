@@ -60,4 +60,5 @@ rtk uv run python scripts/omv_nfs.py --fix
 5. Start NFS server and verify exports:
    ```bash
    pvectl -n pve01 exec --type vm omv -- bash -c 'systemctl start nfs-server && exportfs -v'
+   pvectl -n pve01 -t 30 vm wait 100 --port 2049
    ```

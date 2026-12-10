@@ -13,6 +13,7 @@ from lxc_update import (
     build_pvectl_exec_cmd,
     find_lxc_container,
     get_update_script_path,
+    list_all_lxc_apps,
     list_lxc_containers,
     resolve_lxc_container,
     update_lxc,
@@ -221,3 +222,17 @@ def test_update_lxc_dry_run(mock_find):
     mock_find.return_value = ("pve04", 136, "drawio", "running")
     result = update_lxc("drawio", version="32.0.2", dry_run=True)
     assert result is True
+
+
+@patch("lxc_update.list_lxc_containers")
+def test_list_all_lxc_apps_passes_node(mock_list):
+    """Verify list_all_lxc_apps forwards optional node filter to list_lxc_containers."""
+    mock_list.return_value = [
+        {"node": "pve03", "vmid": 108, "status": "running", "name": "gitea"},
+    ]
+    list_all_lxc_apps(node="pve03")
+    mock_list.assert_called_once_with(node="pve03")
+
+    mock_list.reset_mock()
+    list_all_lxc_apps()
+    mock_list.assert_called_once_with(node=None)

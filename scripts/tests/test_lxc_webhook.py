@@ -94,7 +94,7 @@ def test_get_container_ip(mock_run):
     )
     ip = get_container_ip("pve04", 136)
     assert ip == "192.168.1.237"
-    assert mock_run.call_args.args[0] == ["pvectl", "-n", "pve04", "ip", "136", "-o", "plain"]
+    assert mock_run.call_args.args[0] == ["pvectl", "-n", "pve04", "ip", "--type", "lxc", "136", "-o", "plain"]
 
 
 @patch("subprocess.run")

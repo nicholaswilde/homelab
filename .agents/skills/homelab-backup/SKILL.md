@@ -32,4 +32,4 @@ For full Proxmox LXC `vzdump` snapshots/archives (independent of app-level `task
 
 - Create backup: `pvectl [-n <node>] ct backup <target> --wait`
 - Restore backup: `pvectl [-n <node>] ct restore <vmid> <archive> --wait`
-- Boot and wait for readiness after restore: `pvectl [-n <node>] ct start <vmid> && pvectl [-n <node>] ct wait <vmid> --ip --ready`
+- Boot and wait for readiness after restore: `pvectl [-n <node>] ct start <vmid> && pvectl [-n <node>] ct wait <vmid> --ip --ready [--port <app_port>]` (`-n <node>` + numeric `<vmid>` skips guest discovery)

@@ -245,17 +245,17 @@ def update_lxc(
     return True
 
 
-def list_all_lxc_apps() -> None:
+def list_all_lxc_apps(node: Optional[str] = None) -> None:
     """Print all discovered LXC containers across nodes with update script status."""
     log_info("Scanning Proxmox nodes for LXC containers...")
     root_dir = Path.cwd()
 
     by_node: Dict[str, List[Dict[str, Any]]] = {}
-    for ct in list_lxc_containers():
+    for ct in list_lxc_containers(node=node):
         by_node.setdefault(ct["node"], []).append(ct)
 
-    for node, containers in by_node.items():
-        print(f"\nNode: {BLUE}{node}{RESET} ({len(containers)} containers)")
+    for node_name, containers in by_node.items():
+        print(f"\nNode: {BLUE}{node_name}{RESET} ({len(containers)} containers)")
         print(f"{'VMID':<8} {'Status':<10} {'Name':<20} {'Update Script'}")
         print("-" * 60)
         for ct in containers:
@@ -316,7 +316,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.list:
-        list_all_lxc_apps()
+        list_all_lxc_apps(node=args.node)
         sys.exit(0)
 
     if not args.app_name:

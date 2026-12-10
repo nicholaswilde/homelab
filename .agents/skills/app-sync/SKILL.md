@@ -35,4 +35,8 @@ This command automates the workflow of committing local changes, pushing them to
      ```bash
      pvectl [-n <node>] exec --type lxc <app_name> -- systemctl is-active <service_name>
      ```
+   - **Step (web apps):** Block until the app port accepts TCP connections (avoids racing `activating` state):
+     ```bash
+     pvectl [-n <node>] -t 60 ct wait <app_name> --port <app_port>
+     ```
    - **Announce:** "Successfully synced and restarted `<app_name>`."

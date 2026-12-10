@@ -43,6 +43,8 @@ based on existing templates and project engineering standards.
      ```bash
      pvectl -n <node> ct create <app_name> --pin-dhcp --bootstrap --password-cmd "pass show proxmox/lxc-default-password" [--dry-run]
      pvectl -n <node> ct wait <app_name> --ip --ready
+     # after installing the app: block until its port is listening
+     pvectl -n <node> -t 120 ct wait <app_name> --port <app_port>
      ```
 
 6. **Track via GitHub Issue (Optional):**

@@ -116,7 +116,7 @@ def get_container_ip(node: str, vmid: int) -> Optional[str]:
     """Retrieve primary IPv4 address of an LXC container via `pvectl ip`."""
     try:
         proc = subprocess.run(
-            ["pvectl", "-n", node, "ip", str(vmid), "-o", "plain"],
+            ["pvectl", "-n", node, "ip", "--type", "lxc", str(vmid), "-o", "plain"],
             capture_output=True,
             text=True,
             timeout=15,
