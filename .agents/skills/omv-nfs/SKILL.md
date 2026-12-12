@@ -55,10 +55,10 @@ rtk uv run python scripts/omv_nfs.py --fix
    ```
 4. Inside OMV guest, remount filesystems:
    ```bash
-   pvectl -n pve01 exec --type vm omv -- mount -a
+   pvectl -n pve01 exec --type vm 100 -- mount -a
    ```
 5. Start NFS server and verify exports:
    ```bash
-   pvectl -n pve01 exec --type vm omv -- bash -c 'systemctl start nfs-server && exportfs -v'
+   pvectl -n pve01 exec --type vm 100 -- bash -c 'systemctl start nfs-server && exportfs -v'
    pvectl -n pve01 -t 30 vm wait 100 --port 2049
    ```

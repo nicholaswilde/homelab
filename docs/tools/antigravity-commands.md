@@ -15,7 +15,7 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
 ### :gear: Implementation
 
 The command performs the following checks:
-1. **Proxmox Status:** Uses `pvectl ls --type node`, `pvectl cluster status`, `pvectl storage --active`, `pvectl ls --status stopped`, and `pvectl tasks --errors --limit 10` to report node health, cluster quorum, storage, and resource usage.
+1. **Proxmox Status:** Uses `pvectl doctor`, `pvectl auth status`, `pvectl [-n <node>] ls --type node`, `pvectl cluster status`, `pvectl storage --active`, `pvectl ls --status stopped`, and `pvectl tasks --errors --limit 10` to verify API/token/SSH health and report node health, cluster quorum, storage, and resource usage.
 2. **Docker Status:** Maps subdirectories in `docker/` containing `compose.yaml` and lists running containers using `docker ps`.
 3. **Conductor Status:** Parses `conductor/tracks.md` to identify active tracks and their progress.
 
@@ -73,7 +73,7 @@ Trigger synchronization tasks and verify that DNS rewrites and configurations ar
 
 The command uses `scripts/pve_sync.py` to:
 1. **AdGuard Sync:** Restarts `adguardhome-sync.service`.
-2. **Traefik Check:** Compares `pve/traefik/conf.d/` against `/etc/traefik/conf.d/` on `traefik` via `pvectl exec traefik -- ls -1 /etc/traefik/conf.d/`.
+2. **Traefik Check:** Compares `pve/traefik/conf.d/` against `/etc/traefik/conf.d/` on `traefik` via `pvectl -n pve04 exec --type lxc 111 -- ls -1 /etc/traefik/conf.d/`.
 3. **DNS Check:** Encourages manual rewrite verification via `manage_dns`.
 
 ## :material-math-log: /pve log `<node>` `[service]`
@@ -251,7 +251,7 @@ Update the `homepage` dashboard by syncing configuration changes and restarting 
 
 1. **Identify Configuration:** Locates the local configuration in `pve/homepage/config/`.
 2. **Sync Configuration:** The homepage LXC (vmid 110) on pve04 has the configs symlinked to the repository. Ensure local changes are committed and pushed.
-3. **Restart Service:** Executes `pvectl -n pve04 exec homepage -- systemctl restart homepage` (after `git pull`).
+3. **Restart Service:** Executes `pvectl -n pve04 exec --type lxc 110 -- systemctl restart homepage` (after `git pull`).
 
 ## :material-traffic-light: /traefik update
 
@@ -267,7 +267,7 @@ Update the `traefik` edge router by syncing configuration changes and restarting
 
 1. **Identify Configuration:** Locates the local configuration in `pve/traefik/`.
 2. **Sync Configuration:** The traefik LXC (vmid 111) on pve04 has the repository in `/root/git/nicholaswilde/homelab/`. Ensure local changes are committed and pushed.
-3. **Restart Service:** Executes `pvectl exec traefik -- systemctl restart traefik` (after `git pull`).
+3. **Restart Service:** Executes `pvectl -n pve04 exec --type lxc 111 -- systemctl restart traefik` (after `git pull`).
 
 ## :construction: Planned Commands
 

@@ -17,11 +17,11 @@ Syncs the `traefik` configuration via `pvectl` and restarts the service to apply
 
 2. **Sync Configuration:**
    - The traefik LXC (vmid 111) on pve04 has the repo in `/root/git/nicholaswilde/homelab/`.
-   - **Command:** `pvectl exec --type lxc --cwd /root/git/nicholaswilde/homelab traefik -- git pull origin main`
+   - **Command:** `pvectl -n pve04 exec --type lxc --cwd /root/git/nicholaswilde/homelab 111 -- git pull origin main`
 
 3. **Restart Service:**
-   - **Command:** `pvectl exec --type lxc traefik -- systemctl restart traefik`
+   - **Command:** `pvectl -n pve04 exec --type lxc 111 -- systemctl restart traefik`
 
 4. **Verify:**
-   - **Command:** `pvectl exec --type lxc traefik -- systemctl is-active traefik`
+   - **Command:** `pvectl -n pve04 exec --type lxc 111 -- systemctl is-active traefik`
    - Announce: "Traefik configuration synced and service restarted."

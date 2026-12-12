@@ -17,14 +17,14 @@ Syncs the `gatus` dashboard configuration via `pvectl`, decrypts the `config.yam
 
 2. **Sync Configuration:**
    - The gatus LXC has the configs symlinked to `/root/git/nicholaswilde/homelab/lxc/gatus/`.
-   - **Command:** `pvectl exec --type lxc --cwd /root/git/nicholaswilde/homelab gatus -- git pull origin main`
+   - **Command:** `pvectl -n pve04 exec --type lxc --cwd /root/git/nicholaswilde/homelab 102 -- git pull origin main`
 
 3. **Decrypt Secrets:**
-   - **Command:** `pvectl exec --type lxc --cwd /root/git/nicholaswilde/homelab/lxc/gatus gatus -- task decrypt`
+   - **Command:** `pvectl -n pve04 exec --type lxc --cwd /root/git/nicholaswilde/homelab/lxc/gatus 102 -- task decrypt`
 
 4. **Restart Service:**
-   - **Command:** `pvectl exec --type lxc gatus -- systemctl restart gatus`
+   - **Command:** `pvectl -n pve04 exec --type lxc 102 -- systemctl restart gatus`
 
 5. **Verify:**
-   - **Command:** `pvectl exec --type lxc gatus -- systemctl is-active gatus`
+   - **Command:** `pvectl -n pve04 exec --type lxc 102 -- systemctl is-active gatus`
    - Announce: "Gatus configuration synced, secrets decrypted, and service restarted."

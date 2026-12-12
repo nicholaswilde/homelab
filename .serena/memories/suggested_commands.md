@@ -15,7 +15,7 @@
 - `task omv:check`: Check OpenMediaVault external drive and NFS status.
 - `task omv:fix`: Remediate OpenMediaVault external drive mounts and restart NFS.
 - `task pve:wake`: Check Proxmox node (pve03) reachability and wake via WOL if offline.
-- `task pve:status`: List Proxmox node statuses via `pvectl`.
+- `task pve:status`: List Proxmox node statuses via `pvectl` (supports `-- -n <node>`).
 - `task pve:cluster`: Show Proxmox cluster quorum and member status.
 - `task pve:storage`: Inspect active Proxmox storage pools and capacity.
 - `task pve:tasks`: List recent failed Proxmox node tasks.
@@ -23,6 +23,7 @@
 - `task pve:templates:refresh`: Rebuild and sanitize LXC OS template on target node (`NODE=pve04`, optional `KEEP=2`).
 - `task pve:templates:refresh:all`: Rebuild, sanitize, and prune LXC OS templates across all configured nodes (`KEEP=2`, `--concurrency 1`).
 - `task pve:doctor`: Verify Proxmox API reachability, tokens, SSH connectivity, and `[aliases]`.
+- `task pve:auth`: Inspect Proxmox API token sources (`token_id` via `[defaults]`/`PVECTL_TOKEN_ID`/node + env/keyring/`token_cmd`) and validation status.
 - `task pve:logs`: Fetch recent Proxmox node syslog entries.
 - `task check:apps`: Check installed vs upstream versions for homelab apps (`relwatch check --group apps`).
 - `task check:tools`: Check installed vs upstream versions for local tools (`relwatch check --group local`).
@@ -43,7 +44,7 @@
 - Wake/verify node: `pvectl wake pve03 --wait` (or `task pve:wake`).
 - Check status only: `pvectl wake pve03 --check-only`.
 - Verify cluster quorum: `pvectl cluster status` (or `task pve:cluster`).
-- Wait for guest readiness: `pvectl -n <node> ct wait <target> --ip --ready [--port <N>]` (or `vm wait`; `--status stopped` waits for shutdown; `-n <node> exec|ip --type lxc <vmid>` skips API).
+- Wait for guest readiness: `pvectl -n <node> ct wait <target> --ip --ready [--port <N>]` (or `vm wait`; `--status stopped` waits for shutdown; `-n <node> exec|push|pull --type lxc|vm <vmid>`, `-n <node> ip --type lxc <vmid>`, and `-n <node> ct|vm|snap <op> <vmid>` skip guest discovery).
 - Skill: `.agents/skills/pve-wake/SKILL.md`.
 
 ## LXC Application Version Check & Updates

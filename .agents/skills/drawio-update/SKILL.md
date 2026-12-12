@@ -46,7 +46,7 @@ via `scripts/lxc_update.py`.
     - Confirm `tomcat10` is `active` and installed version matches upstream:
 
       ```bash
-      pvectl exec drawio -- systemctl is-active tomcat10
+      pvectl -n pve04 exec --type lxc 136 -- systemctl is-active tomcat10
       relwatch check drawio
       ```
 

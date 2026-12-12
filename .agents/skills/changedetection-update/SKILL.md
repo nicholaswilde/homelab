@@ -41,7 +41,7 @@ Targets container `116` (`changedetection`, `192.168.1.72`) on `pve04`, pulling 
       2 minutes. If a caller times out, check whether `update.sh` is still running before re-invoking:
 
       ```bash
-      pvectl exec changedetection -- pgrep -af 'update.sh|npm|playwright'
+      pvectl -n pve04 exec --type lxc 116 -- pgrep -af 'update.sh|npm|playwright'
       ```
 
 3. **Verify Services & Version:**
@@ -49,7 +49,7 @@ Targets container `116` (`changedetection`, `192.168.1.72`) on `pve04`, pulling 
     - Confirm both `changedetection` and `browserless` are `active`:
 
       ```bash
-      pvectl exec changedetection -- systemctl is-active changedetection browserless
+      pvectl -n pve04 exec --type lxc 116 -- systemctl is-active changedetection browserless
       ```
 
     - Confirm installed version matches upstream:
@@ -62,7 +62,7 @@ Targets container `116` (`changedetection`, `192.168.1.72`) on `pve04`, pulling 
       (`ChromiumCDP`, `FirefoxPlaywright`, `WebKit`), rebuild and install browsers inside container `116`:
 
       ```bash
-      pvectl exec --stream --cwd /opt/browserless changedetection -- bash -c 'npm run build && ./node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit && systemctl restart browserless'
+      pvectl -n pve04 exec --type lxc --stream --cwd /opt/browserless 116 -- bash -c 'npm run build && ./node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit && systemctl restart browserless'
       ```
 
 4. **Announce Completion:**

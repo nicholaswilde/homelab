@@ -180,12 +180,17 @@ tasks:
   pve:status:
     desc: List Proxmox node statuses via pvectl
     cmds:
-      - pvectl ls --type node
+      - pvectl ls --type node {{.CLI_ARGS}}
 
   pve:doctor:
     desc: Verify Proxmox API reachability, tokens, and SSH connectivity
     cmds:
       - pvectl doctor
+
+  pve:auth:
+    desc: Inspect Proxmox API token sources and validation status via pvectl
+    cmds:
+      - pvectl auth status {{.CLI_ARGS}}
 
   pve:logs:
     desc: Fetch recent Proxmox node syslog entries
@@ -247,13 +252,13 @@ tasks:
     silent: true
     cmds:
       - >-
-        out=$(pvectl -n pve01 -t 5 exec --type vm omv -- apt-cache policy openmediavault 2>/dev/null)
+        out=$(pvectl -n pve01 -t 5 exec --type vm 100 -- apt-cache policy openmediavault 2>/dev/null)
         && printf '%s\n' "$out" | awk '
         /Installed:/{i=$2} /Candidate:/{c=$2}
         END{
           if(i && c){
             s=(i==c ? "up-to-date" : "outdated");
-            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tpvectl -n pve01 exec --type vm --stream omv -- omv-upgrade\n", i, c, s
+            printf "openmediavault\tvms\tomv\t%s\t%s\t%s\tpvectl -n pve01 exec --type vm --stream 100 -- omv-upgrade\n", i, c, s
           }
         }'
         || printf 'openmediavault\tvms\tomv\t-\t-\terror\tpvectl exec failed\n'
@@ -264,12 +269,12 @@ tasks:
     cmds:
       - relwatch check --group apps --outdated-only --output plain
       - >-
-        out=$(pvectl -n pve01 -t 5 exec --type vm omv -- apt-cache policy openmediavault 2>/dev/null)
+        out=$(pvectl -n pve01 -t 5 exec --type vm 100 -- apt-cache policy openmediavault 2>/dev/null)
         && printf '%s\n' "$out" | awk '
         /Installed:/{i=$2} /Candidate:/{c=$2}
         END{
           if(i && c && i!=c)
-            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tpvectl -n pve01 exec --type vm --stream omv -- omv-upgrade\n", i, c
+            printf "openmediavault\tvms\tomv\t%s\t%s\toutdated\tpvectl -n pve01 exec --type vm --stream 100 -- omv-upgrade\n", i, c
         }'
         || printf 'openmediavault\tvms\tomv\t-\t-\terror\tpvectl exec failed\n'
 

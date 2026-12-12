@@ -42,7 +42,7 @@ Targets container `103` (`withoutbg`, `192.168.1.118`) on `pve03`, pulling lates
     - Confirm `withoutbg-backend` and `withoutbg-frontend` are `active`:
 
       ```bash
-      pvectl exec withoutbg -- systemctl is-active withoutbg-backend withoutbg-frontend
+      pvectl -n pve03 exec --type lxc 103 -- systemctl is-active withoutbg-backend withoutbg-frontend
       ```
 
 3. **Announce Completion:**
