@@ -18,12 +18,17 @@ set -e
 set -o pipefail
 
 # Constants
-readonly BLUE=$(tput setaf 4)
-readonly RED=$(tput setaf 1)
-readonly YELLOW=$(tput setaf 3)
-readonly RESET=$(tput sgr0)
-
-readonly SCRIPT_NAME=$(basename "$0")
+if [[ -t 1 ]]; then
+  readonly BLUE='\033[38;2;137;180;250m'
+  readonly RED='\033[38;2;243;139;168m'
+  readonly YELLOW='\033[38;2;249;226;175m'
+  readonly RESET='\033[0m'
+else
+  readonly BLUE=''
+  readonly RED=''
+  readonly YELLOW=''
+  readonly RESET=''
+fi
 
 # Logging function
 function log() {
@@ -58,26 +63,31 @@ function check_dependencies() {
 function main() {
   check_dependencies
 
-  local parent_dirs=("../pve/" "../docker/" "../vm/")
-  local current_dir
-  current_dir=$(pwd)
+  local repo_root
+  repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  local parent_dirs=("pve" "docker" "vm" "lxc")
 
+  shopt -s nullglob
   for dir in "${parent_dirs[@]}"; do
-    if [ ! -d "$dir" ]; then
-      log "WARN" "Directory $dir not found, skipping."
+    local target_dir="${repo_root}/${dir}"
+    if [ ! -d "$target_dir" ]; then
+      log "WARN" "Directory $target_dir not found, skipping."
       continue
     fi
 
     log "INFO" "Scanning subdirectories in $dir"
-    for subdir in "$dir"*/; do
-      if [ -d "$subdir" ]; then
-        if [ -f "${subdir}Taskfile.yml" ]; then
-          log "INFO" "Found Taskfile.yml in $subdir"
-          cd "$subdir" || continue
-          log "INFO" "Running 'task export' in $(pwd)"
-          task export
-          cd "$current_dir" || exit
-        fi
+    for subdir in "$target_dir"/*/; do
+      if [ -f "${subdir}Taskfile.yml" ]; then
+        log "INFO" "Found Taskfile.yml in $subdir"
+        (
+          cd "$subdir" || exit 1
+          if task --summary export >/dev/null 2>&1; then
+            log "INFO" "Running 'task export' in $(pwd)"
+            task export
+          else
+            log "WARN" "No 'export' task in ${subdir}Taskfile.yml, skipping."
+          fi
+        )
       fi
     done
   done
