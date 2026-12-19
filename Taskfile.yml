@@ -217,6 +217,26 @@ tasks:
     cmds:
       - pvectl node usb {{.CLI_ARGS}}
 
+  pve:updates:
+    desc: List pending Proxmox host APT package updates via pvectl
+    cmds:
+      - pvectl node apt updates {{.CLI_ARGS}}
+
+  pve:disks:
+    desc: List physical disks and SMART health across Proxmox nodes via pvectl
+    cmds:
+      - pvectl node disks ls {{.CLI_ARGS}}
+
+  pve:services:
+    desc: List Proxmox host system services via pvectl
+    cmds:
+      - pvectl node services ls {{.CLI_ARGS}}
+
+  pve:backups:
+    desc: List scheduled Proxmox vzdump backup jobs via pvectl (pass -- -n pve04 for standalone pve04)
+    cmds:
+      - pvectl cluster backup-schedule ls {{.CLI_ARGS}}
+
   pve:templates:
     desc: List available LXC OS templates across Proxmox nodes
     cmds:

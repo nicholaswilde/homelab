@@ -116,7 +116,7 @@ def test_check_status_unhealthy_pve_offline():
 
 
 def test_fix_omv():
-    """Verify fix_omv executes vm set, mount -a, and nfs-server restart via pvectl."""
+    """Verify fix_omv executes vm usb add, mount -a, and nfs-server restart via pvectl."""
     status_unhealthy = {
         "pve": {"host_usb_detected": True},
         "omv": {"usb_detected": False, "base_mounted": False, "all_bind_mounts_ok": False},
@@ -133,9 +133,12 @@ def test_fix_omv():
             "-n",
             "pve01",
             "vm",
-            "set",
+            "usb",
+            "add",
             "100",
-            "usb0=host=0bc2:ab31",
+            "usb0",
+            "--host",
+            "0bc2:ab31",
         ]
         assert mock_pvectl.call_args_list[1].args[0] == [
             "-n",

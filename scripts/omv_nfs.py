@@ -227,7 +227,9 @@ def fix_omv(
     omv_info = status_before["omv"]
     if pve_info.get("host_usb_detected") and not omv_info.get("usb_detected"):
         log_info(f"USB drive detected on {pve_node} but missing in VM {vmid}. Applying USB passthrough...")
-        rc, _, stderr = run_pvectl(["-n", pve_node, "vm", "set", str(vmid), f"usb0=host={usb_id}"])
+        rc, _, stderr = run_pvectl(
+            ["-n", pve_node, "vm", "usb", "add", str(vmid), "usb0", "--host", usb_id]
+        )
         if rc == 0:
             actions_taken.append(f"Hotplugged USB {usb_id} into VM {vmid} via {pve_node}")
         else:

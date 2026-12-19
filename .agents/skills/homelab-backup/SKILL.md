@@ -26,11 +26,13 @@ Trigger manual backups for specific applications or configurations.
 4. **Announce Completion:**
    - Inform the user that the backup is complete and which files were updated.
 
-## Full LXC Container Backups & Snapshots (`pvectl`)
+## Full LXC & VM Backups, Snapshots & Retention (`pvectl`)
 
-For full Proxmox LXC `vzdump` archives or point-in-time snapshots (independent of app-level `task backup`; passing `-n <node>` with numeric `<vmid>` skips guest discovery across `ct backup`, `ct start`, `ct wait`, and `snap`):
+For full Proxmox LXC/VM `vzdump` archives, schedules, retention pruning, or point-in-time snapshots (independent of app-level `task backup`; passing `-n <node>` with numeric `<vmid>` skips guest discovery across `<ct|vm> backup`, `<ct|vm> start`, `<ct|vm> wait`, and `snap`):
 
-- Create backup: `pvectl [-n <node>] ct backup <vmid|target> --wait`
-- Restore backup: `pvectl [-n <node>] ct restore <vmid> <archive> --wait`
+- Create backup: `pvectl [-n <node>] <ct|vm> backup <vmid|target> --wait`
+- Restore backup: `pvectl [-n <node>] <ct|vm> restore <vmid> <archive> [--start] --wait`
+- List backup schedules: `pvectl [-n <node>] cluster backup-schedule ls` (pass `-n pve04` for standalone `pve04`)
+- Inspect/prune backup archives: `pvectl -n <node> storage content <storage> --content backup` and `pvectl -n <node> storage prune-backups <storage> --dry-run [--keep-last <N>]`
 - Manage snapshots: `pvectl [-n <node>] snap <ls|create|rollback|del> <vmid|target>`
-- Boot and wait for readiness after restore: `pvectl [-n <node>] ct start <vmid> && pvectl [-n <node>] ct wait <vmid> --ip --ready [--port <app_port>]`
+- Boot and wait for readiness after restore: `pvectl [-n <node>] <ct|vm> start <vmid> && pvectl [-n <node>] <ct|vm> wait <vmid> --ip --ready [--port <app_port>]`

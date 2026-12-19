@@ -49,9 +49,9 @@ rtk uv run python scripts/omv_nfs.py --fix
    ```bash
    pvectl node usb pve01
    ```
-3. If attached to host but missing in VM, attach USB passthrough:
+3. If attached to host but missing in VM, attach USB passthrough (detach via `pvectl -n pve01 vm usb rm 100 usb0`):
    ```bash
-   pvectl -n pve01 vm set 100 usb0=host=0bc2:ab31
+   pvectl -n pve01 vm usb add 100 usb0 --host 0bc2:ab31
    ```
 4. Inside OMV guest, remount filesystems:
    ```bash
@@ -62,3 +62,5 @@ rtk uv run python scripts/omv_nfs.py --fix
    pvectl -n pve01 exec --type vm 100 -- bash -c 'systemctl start nfs-server && exportfs -v'
    pvectl -n pve01 -t 30 vm wait 100 --port 2049
    ```
+
+> **Tip:** If SSH into OMV is unavailable, probe the guest without SSH via QEMU guest agent: `pvectl -n pve01 vm agent ping 100` or `pvectl -n pve01 vm agent fsinfo 100`.

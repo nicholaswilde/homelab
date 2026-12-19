@@ -25,6 +25,11 @@
 - `task pve:doctor`: Verify Proxmox API reachability, tokens, SSH connectivity, and `[aliases]`.
 - `task pve:auth`: Inspect Proxmox API token sources (`token_id` via `[defaults]`/`PVECTL_TOKEN_ID`/node + env/keyring/`token_cmd`) and validation status.
 - `task pve:logs`: Fetch recent Proxmox node syslog entries.
+- `task pve:usb`: Inspect host USB devices across Proxmox nodes via `pvectl`.
+- `task pve:updates`: List pending Proxmox host APT package updates via `pvectl`.
+- `task pve:disks`: List physical disks and SMART health across Proxmox nodes via `pvectl`.
+- `task pve:services`: List Proxmox host system services via `pvectl`.
+- `task pve:backups`: List scheduled Proxmox `vzdump` backup jobs via `pvectl` (pass `-- -n pve04` for standalone `pve04`).
 - `task check:apps`: Check installed vs upstream versions for homelab apps (`relwatch check --group apps`).
 - `task check:tools`: Check installed vs upstream versions for local tools (`relwatch check --group local`).
 - `task notify:apps`: Compare GitHub release notifications with homelab apps (`relwatch notify --group apps`).

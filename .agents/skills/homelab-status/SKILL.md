@@ -15,7 +15,12 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
    - Run `pvectl cluster status` to verify `pxe01` quorum and member votes.
    - Run `pvectl storage --active` to verify storage pool capacity and availability.
    - Run `pvectl ls --status stopped` to spot unexpectedly stopped LXCs/VMs.
-   - Run `pvectl tasks --errors --limit 10` to surface recent failed node tasks.
+   - Run `pvectl tasks --errors --limit 10` to surface recent failed node tasks (use `pvectl tasks <status|log|stop> <upid>` to inspect or cancel failed/stuck tasks).
+   - Optional deep host/cluster health checks:
+     - `pvectl [-n <node>] node apt updates` (`task pve:updates`)
+     - `pvectl [-n <node>] node disks ls` (`task pve:disks`)
+     - `pvectl [-n <node>] node services ls` (`task pve:services`)
+     - `pvectl [-n <node>] cluster resources` (pass `-n pve04` for standalone `pve04`)
 
 2. **Check Docker Container Status:**
    - Identify all directories in `docker/` that contain a `compose.yaml` file.
