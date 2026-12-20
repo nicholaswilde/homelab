@@ -32,7 +32,7 @@ For full Proxmox LXC/VM `vzdump` archives, schedules, retention pruning, or poin
 
 - Create backup: `pvectl [-n <node>] <ct|vm> backup <vmid|target> --wait`
 - Restore backup: `pvectl [-n <node>] <ct|vm> restore <vmid> <archive> [--start] --wait`
-- List backup schedules: `pvectl [-n <node>] cluster backup-schedule ls` (pass `-n pve04` for standalone `pve04`)
-- Inspect/prune backup archives: `pvectl -n <node> storage content <storage> --content backup` and `pvectl -n <node> storage prune-backups <storage> --dry-run [--keep-last <N>]`
+- List backup schedules: `pvectl cluster backup-schedule ls --all` (or `task pve:backups`; use `-n <node>` without `--all` to pin one cluster/node)
+- Inspect/prune backup archives: `pvectl -n <node> storage content <storage> --content backup` and `pvectl -n <node> storage prune-backups <storage> --dry-run [--keep-last <N>]` (pass `--force`/`--yes` to execute without `--dry-run`)
 - Manage snapshots: `pvectl [-n <node>] snap <ls|create|rollback|del> <vmid|target>`
 - Boot and wait for readiness after restore: `pvectl [-n <node>] <ct|vm> start <vmid> && pvectl [-n <node>] <ct|vm> wait <vmid> --ip --ready [--port <app_port>]`

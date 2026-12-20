@@ -29,7 +29,7 @@
 - `task pve:updates`: List pending Proxmox host APT package updates via `pvectl`.
 - `task pve:disks`: List physical disks and SMART health across Proxmox nodes via `pvectl`.
 - `task pve:services`: List Proxmox host system services via `pvectl`.
-- `task pve:backups`: List scheduled Proxmox `vzdump` backup jobs via `pvectl` (pass `-- -n pve04` for standalone `pve04`).
+- `task pve:backups`: List scheduled Proxmox `vzdump` backup jobs across all clusters and standalone nodes via `pvectl --all` (optional `NODE=<node>` to pin one).
 - `task check:apps`: Check installed vs upstream versions for homelab apps (`relwatch check --group apps`).
 - `task check:tools`: Check installed vs upstream versions for local tools (`relwatch check --group local`).
 - `task notify:apps`: Compare GitHub release notifications with homelab apps (`relwatch notify --group apps`).

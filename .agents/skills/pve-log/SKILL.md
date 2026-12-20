@@ -26,10 +26,10 @@ Fetch and summarize recent logs from a specific Proxmox node or service using `p
    task pve:logs
    ```
 
-   - Additional v0.1.9–v0.1.10 log views:
-     - Cluster audit/task log (pass `-n pve04` for standalone `pve04`): `pvectl [-n <node>] cluster log --limit 50`
+   - Additional log views:
+     - Cluster audit/task log across all clusters and standalone nodes: `pvectl cluster log --all --limit 50` (use `-n <node>` without `--all` for a single cluster/node)
      - Specific task log: `pvectl tasks log <upid>`
-     - Raw node systemd journal (includes cursor lines; prefer `pvectl logs --since 1h` for filtered syslog): `pvectl -n <node> node journal --lastentries 50`
+     - Node systemd journal (cursors stripped in table/plain, `start_cursor`/`end_cursor` in JSON; accepts relative `--since`/`--until` like `1h`): `pvectl -n <node> node journal --since 1h` (or `--lastentries 50`)
 
 3. **Summarize and Highlight:**
    - Identify entries with high priority (errors/warnings).

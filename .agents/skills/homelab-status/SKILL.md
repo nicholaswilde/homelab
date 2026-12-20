@@ -20,7 +20,7 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
      - `pvectl [-n <node>] node apt updates` (`task pve:updates`)
      - `pvectl [-n <node>] node disks ls` (`task pve:disks`)
      - `pvectl [-n <node>] node services ls` (`task pve:services`)
-     - `pvectl [-n <node>] cluster resources` (pass `-n pve04` for standalone `pve04`)
+     - `pvectl cluster resources --all` (aggregates `pxe01` cluster and standalone `pve04`; use `-n <node>` without `--all` to pin one cluster/node)
 
 2. **Check Docker Container Status:**
    - Identify all directories in `docker/` that contain a `compose.yaml` file.

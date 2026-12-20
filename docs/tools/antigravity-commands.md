@@ -15,7 +15,7 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
 ### :gear: Implementation
 
 The command performs the following checks:
-1. **Proxmox Status:** Uses `pvectl doctor`, `pvectl auth status`, `pvectl [-n <node>] ls --type node`, `pvectl cluster status`, `pvectl storage --active`, `pvectl ls --status stopped`, and `pvectl tasks --errors --limit 10` (`tasks <status|log|stop> <upid>` to inspect/cancel) to verify API/token/SSH health and report node health, cluster quorum, storage, and resource usage. Optional deep checks: `pvectl [-n <node>] node apt updates` (`task pve:updates`), `node disks ls` (`task pve:disks`), `node services ls` (`task pve:services`), and `cluster resources` (pass `-n pve04` for standalone `pve04`).
+1. **Proxmox Status:** Uses `pvectl doctor`, `pvectl auth status`, `pvectl [-n <node>] ls --type node`, `pvectl cluster status`, `pvectl storage --active`, `pvectl ls --status stopped`, and `pvectl tasks --errors --limit 10` (`tasks <status|log|stop> <upid>` to inspect/cancel) to verify API/token/SSH health and report node health, cluster quorum, storage, and resource usage. Optional deep checks: `pvectl [-n <node>] node apt updates` (`task pve:updates`), `node disks ls` (`task pve:disks`), `node services ls` (`task pve:services`), and `cluster resources --all`.
 2. **Docker Status:** Maps subdirectories in `docker/` containing `compose.yaml` and lists running containers using `docker ps`.
 3. **Conductor Status:** Parses `conductor/tracks.md` to identify active tracks and their progress.
 
@@ -93,10 +93,10 @@ The command uses `pvectl [-n <node>] logs --since 1h [--service <service>] [--le
 2. **Filter:** Filters by node, severity level, time window (`--since`), and optional service keyword.
 3. **Summarize:** Formats entries with level-based coloring and timestamps.
 
-Additional v0.1.9–v0.1.10 views:
-- `pvectl [-n <node>] cluster log --limit 50` (pass `-n pve04` for standalone `pve04`) for cluster audit/task logs.
+Additional log views:
+- `pvectl cluster log --all --limit 50` (or `-n <node>` without `--all`) for cluster audit/task logs across all clusters and standalone nodes.
 - `pvectl tasks log <upid>` for a specific task UPID.
-- `pvectl -n <node> node journal --lastentries 50` for raw systemd journal lines (includes cursor lines).
+- `pvectl -n <node> node journal --since 1h` (or `--lastentries 50`) for clean systemd journal lines (cursors stripped in table/plain; `start_cursor`/`end_cursor` in JSON).
 
 ## :memo: /task summary
 

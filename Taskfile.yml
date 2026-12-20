@@ -233,9 +233,9 @@ tasks:
       - pvectl node services ls {{.CLI_ARGS}}
 
   pve:backups:
-    desc: List scheduled Proxmox vzdump backup jobs via pvectl (pass -- -n pve04 for standalone pve04)
+    desc: List scheduled Proxmox vzdump backup jobs across all clusters and standalone nodes via pvectl
     cmds:
-      - pvectl cluster backup-schedule ls {{.CLI_ARGS}}
+      - pvectl {{if .NODE}}-n {{.NODE}} {{end}}cluster backup-schedule ls {{if not .NODE}}--all {{end}}{{.CLI_ARGS}}
 
   pve:templates:
     desc: List available LXC OS templates across Proxmox nodes
