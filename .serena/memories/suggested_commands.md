@@ -16,7 +16,7 @@
 - `task omv:fix`: Remediate OpenMediaVault external drive mounts and restart NFS.
 - `task pve:wake`: Check Proxmox node (pve03) reachability and wake via WOL if offline.
 - `task pve:status`: List Proxmox node statuses via `pvectl` (supports `-- -n <node>`).
-- `task pve:cluster`: Show Proxmox cluster quorum and member status.
+- `task pve:cluster`: Show Proxmox cluster quorum and member status (supports `-- -n <node>` for standalone `pve04`).
 - `task pve:storage`: Inspect active Proxmox storage pools and capacity.
 - `task pve:tasks`: List recent failed Proxmox node tasks.
 - `task pve:templates`: List available LXC OS templates across nodes.

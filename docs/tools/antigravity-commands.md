@@ -96,7 +96,7 @@ The command uses `pvectl [-n <node>] logs --since 1h [--service <service>] [--le
 Additional log views:
 - `pvectl cluster log --all --limit 50` (or `-n <node>` without `--all`) for cluster audit/task logs across all clusters and standalone nodes.
 - `pvectl tasks log <upid>` for a specific task UPID.
-- `pvectl -n <node> node journal --since 1h` (or `--lastentries 50`) for clean systemd journal lines (cursors stripped in table/plain; `start_cursor`/`end_cursor` in JSON).
+- `pvectl -n <node> node journal --since 1h` (or `--lastentries 50`, mutually exclusive with `--since`/`--until`/`--startcursor`/`--endcursor`) for clean systemd journal lines (cursors stripped in table/plain; `start_cursor`/`end_cursor` in JSON).
 
 ## :memo: /task summary
 

@@ -200,7 +200,7 @@ tasks:
   pve:cluster:
     desc: Show Proxmox cluster quorum and member status
     cmds:
-      - pvectl cluster status
+      - pvectl cluster status {{.CLI_ARGS}}
 
   pve:storage:
     desc: Inspect active Proxmox storage pools and capacity
