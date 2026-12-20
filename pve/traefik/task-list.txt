@@ -1,10 +1,15 @@
-task: Available tasks for this project:
-* decrypt:       Decrypt sensitive configuration files using SOPS.
-* encrypt:       Encrypt sensitive configuration files using SOPS.
-* export:        Export the task list
-* new:           Create a new config file
-* restart:       Restart Traefik
-* status:        View the Traefik service status
-* stop:          Stop the Traefik service
-* update:        Update running containers
-* watch:         Watch the log file
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mdecrypt[0m[0m:              Decrypt sensitive configuration files using SOPS.[0m
+[33m* [0m[32mencrypt[0m[0m:              Encrypt sensitive configuration files using SOPS.[0m
+[33m* [0m[32mexport[0m[0m:               Export the task list[0m
+[33m* [0m[32mnew[0m[0m:                  Create a new config file[0m
+[33m* [0m[32mrestart[0m[0m:              Restart Traefik[0m
+[33m* [0m[32mstatus[0m[0m:               View the Traefik service status[0m
+[33m* [0m[32mstop[0m[0m:                 Stop the Traefik service[0m
+[33m* [0m[32mupdate[0m[0m:               Update running containers[0m
+[33m* [0m[32mverify-secrets[0m[0m:       Checks if the decrypted secret matches the local file[0m
+[33m* [0m[32mwatch[0m[0m:                Watch the log file[0m
+[33m* [0m[32mwh:install[0m[0m:           Install and start the systemd webhook service[0m
+[33m* [0m[32mwh:logs[0m[0m:              View the webhook service logs[0m
+[33m* [0m[32mwh:status[0m[0m:            Check the status of the systemd webhook service[0m
+[33m* [0m[32mwh:test[0m[0m:              Test the webhook listener locally[0m

@@ -1,15 +1,15 @@
-task: Available tasks for this project:
-* cron:          Setup cron job
-* deps:          Install dependencies
-* export:        Export the task list
-* install:       Install Ventoy
-* mount:         Mount USB
-* remove:        Remove Ventoy
-* restart:       Restart Ventoy
-* serve:         Start web server
-* start:         Restart Ventoy
-* stop:          Stop Ventoy
-* sync:          Sync ISO images with USB drive
-* umount:        Unmount USB
-* up:            Start web server
-* update:        Update Ventoy
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mcron[0m[0m:          Setup cron job[0m
+[33m* [0m[32mdeps[0m[0m:          Install dependencies[0m
+[33m* [0m[32mexport[0m[0m:        Export the task list[0m
+[33m* [0m[32minstall[0m[0m:       Install Ventoy[0m
+[33m* [0m[32mmount[0m[0m:         Mount USB[0m
+[33m* [0m[32mremove[0m[0m:        Remove Ventoy[0m
+[33m* [0m[32mrestart[0m[0m:       Restart Ventoy[0m
+[33m* [0m[32mserve[0m[0m:         Start web server[0m
+[33m* [0m[32mstart[0m[0m:         Restart Ventoy[0m
+[33m* [0m[32mstop[0m[0m:          Stop Ventoy[0m
+[33m* [0m[32msync[0m[0m:          Sync ISO images with USB drive[0m
+[33m* [0m[32mumount[0m[0m:        Unmount USB[0m
+[33m* [0m[32mup[0m[0m:            Start web server[0m
+[33m* [0m[32mupdate[0m[0m:        Update Ventoy[0m

@@ -1,14 +1,14 @@
-task: Available tasks for this project:
-* decrypt:              Decrypt .env using SOPS
-* encrypt:              Encrypt .env using SOPS
-* export:               Export the task list
-* init:                 Init
-* mklinks:              Make client symlinks
-* status:               Status
-* update:               Update Wallos
-* upgrade:              Upgrade Wallos
-* verify-secrets:       Checks if the decrypted secret matches the local file
-* wh:install:           Install and start the systemd webhook service
-* wh:logs:              View the webhook service logs
-* wh:status:            Check the status of the systemd webhook service
-* wh:test:              Test the webhook listener locally
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mdecrypt[0m[0m:              Decrypt .env using SOPS[0m
+[33m* [0m[32mencrypt[0m[0m:              Encrypt .env using SOPS[0m
+[33m* [0m[32mexport[0m[0m:               Export the task list[0m
+[33m* [0m[32minit[0m[0m:                 Init[0m
+[33m* [0m[32mmklinks[0m[0m:              Make client symlinks[0m
+[33m* [0m[32mstatus[0m[0m:               Status[0m
+[33m* [0m[32mupdate[0m[0m:               Update Wallos[0m
+[33m* [0m[32mupgrade[0m[0m:              Upgrade Wallos[0m
+[33m* [0m[32mverify-secrets[0m[0m:       Checks if the decrypted secret matches the local file[0m
+[33m* [0m[32mwh:install[0m[0m:           Install and start the systemd webhook service[0m
+[33m* [0m[32mwh:logs[0m[0m:              View the webhook service logs[0m
+[33m* [0m[32mwh:status[0m[0m:            Check the status of the systemd webhook service[0m
+[33m* [0m[32mwh:test[0m[0m:              Test the webhook listener locally[0m

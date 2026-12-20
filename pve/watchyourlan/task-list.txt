@@ -1,9 +1,10 @@
-task: Available tasks for this project:
-* decrypt:       Decrypt scan.db using SOPS
-* encrypt:       Encrypt scan.db using SOPS
-* export:        Export the task list
-* init:          Init
-* mklinks:       Make soft links
-* restart:       Restart the service
-* stop:          Stop the service
-* update:        Update WakeYourLAN
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mdecrypt[0m[0m:              Decrypt scan.db using SOPS[0m
+[33m* [0m[32mencrypt[0m[0m:              Encrypt scan.db using SOPS[0m
+[33m* [0m[32mexport[0m[0m:               Export the task list[0m
+[33m* [0m[32minit[0m[0m:                 Init[0m
+[33m* [0m[32mmklinks[0m[0m:              Make soft links[0m
+[33m* [0m[32mrestart[0m[0m:              Restart the service[0m
+[33m* [0m[32mstop[0m[0m:                 Stop the service[0m
+[33m* [0m[32mupdate[0m[0m:               Update WakeYourLAN[0m
+[33m* [0m[32mverify-secrets[0m[0m:       Checks if the decrypted secrets match the local files[0m

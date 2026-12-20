@@ -1,16 +1,17 @@
-task: Available tasks for this project:
-* bootstrap:             Bootstrap adguardhome-sync
-* decrypt:               Decrypt sensitive configuration files using SOPS.
-* default:               List all available tasks.
-* enable:                Enable the application's systemd service.
-* encrypt:               Encrypt sensitive configuration files using SOPS.
-* export:                Export the task list to `task-list.txt`.
-* init:                  Initialize the application's environment and configuration files.
-* install:               Install adguardhome-sync
-* install-service:       Install the application's systemd service.
-* reload:                Reload the application's systemd service.
-* restart:               Restart the application's systemd service.
-* start:                 Start the application's systemd service.
-* status:                Get the service status
-* stop:                  Stop the application's systemd service.
-* update:                Update adguardhome-sync
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mbootstrap[0m[0m:             Bootstrap [0m
+[33m* [0m[32mdecrypt[0m[0m:               Decrypt sensitive configuration files using SOPS.[0m
+[33m* [0m[32mdefault[0m[0m:               List all available tasks.[0m
+[33m* [0m[32menable[0m[0m:                Enable the application's systemd service.[0m
+[33m* [0m[32mencrypt[0m[0m:               Encrypt sensitive configuration files using SOPS.[0m
+[33m* [0m[32mexport[0m[0m:                Export the task list to `task-list.txt`.[0m
+[33m* [0m[32minit[0m[0m:                  Initialize the application's environment and configuration files.[0m
+[33m* [0m[32minstall[0m[0m:               Install [0m
+[33m* [0m[32minstall-service[0m[0m:       Install the application's systemd service.[0m
+[33m* [0m[32mreload[0m[0m:                Reload the application's systemd service.[0m
+[33m* [0m[32mrestart[0m[0m:               Restart the application's systemd service.[0m
+[33m* [0m[32mstart[0m[0m:                 Start the application's systemd service.[0m
+[33m* [0m[32mstatus[0m[0m:                Get the service status[0m
+[33m* [0m[32mstop[0m[0m:                  Stop the application's systemd service.[0m
+[33m* [0m[32mupdate[0m[0m:                Update [0m
+[33m* [0m[32mverify-secrets[0m[0m:        Checks if the decrypted secrets match the local files[0m

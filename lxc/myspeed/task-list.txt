@@ -1,12 +1,13 @@
-task: Available tasks for this project:
-* decrypt:       Decrypt .env using SOPS
-* enable:        Enable service
-* encrypt:       Encrypt .env using SOPS
-* export:        Export the task list
-* init:          Init
-* mklinks:       Make client symlinks
-* restart:       Resart service
-* start:         Start service
-* status:        Service status
-* stop:          Stop service
-* upgrade:       upgrade
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mdecrypt[0m[0m:              Decrypt .env using SOPS[0m
+[33m* [0m[32menable[0m[0m:               Enable service[0m
+[33m* [0m[32mencrypt[0m[0m:              Encrypt .env using SOPS[0m
+[33m* [0m[32mexport[0m[0m:               Export the task list[0m
+[33m* [0m[32minit[0m[0m:                 Init[0m
+[33m* [0m[32mmklinks[0m[0m:              Make client symlinks[0m
+[33m* [0m[32mrestart[0m[0m:              Resart service[0m
+[33m* [0m[32mstart[0m[0m:                Start service[0m
+[33m* [0m[32mstatus[0m[0m:               Service status[0m
+[33m* [0m[32mstop[0m[0m:                 Stop service[0m
+[33m* [0m[32mupgrade[0m[0m:              upgrade[0m
+[33m* [0m[32mverify-secrets[0m[0m:       Checks if the decrypted secret matches the local file[0m

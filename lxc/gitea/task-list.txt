@@ -1,17 +1,17 @@
-task: Available tasks for this project:
-* check-config:         Checks if app.ini.enc needs to be updated by comparing it with the live configuration.
-* decrypt:              Decrypt .env using SOPS
-* encrypt:              Encrypt .env using SOPS
-* export:               Export the task list
-* init:                 Init
-* own:                  Have gitea own the config file.
-* restart:              Restart service
-* status:               Status
-* stop:                 Stop service
-* update:               Update running containers
-* upgrade:              Upgrade app
-* verify-secrets:       Checks if the decrypted secrets match the local files
-* wh:install:           Install and start the systemd webhook service
-* wh:logs:              View the webhook service logs
-* wh:status:            Check the status of the systemd webhook service
-* wh:test:              Test the webhook listener locally
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mcheck-config[0m[0m:         Checks if app.ini.enc needs to be updated by comparing it with the live configuration.[0m
+[33m* [0m[32mdecrypt[0m[0m:              Decrypt .env using SOPS[0m
+[33m* [0m[32mencrypt[0m[0m:              Encrypt .env using SOPS[0m
+[33m* [0m[32mexport[0m[0m:               Export the task list[0m
+[33m* [0m[32minit[0m[0m:                 Init[0m
+[33m* [0m[32mown[0m[0m:                  Have gitea own the config file.[0m
+[33m* [0m[32mrestart[0m[0m:              Restart service[0m
+[33m* [0m[32mstatus[0m[0m:               Status[0m
+[33m* [0m[32mstop[0m[0m:                 Stop service[0m
+[33m* [0m[32mupdate[0m[0m:               Update running containers[0m
+[33m* [0m[32mupgrade[0m[0m:              Upgrade app[0m
+[33m* [0m[32mverify-secrets[0m[0m:       Checks if the decrypted secrets match the local files[0m
+[33m* [0m[32mwh:install[0m[0m:           Install and start the systemd webhook service[0m
+[33m* [0m[32mwh:logs[0m[0m:              View the webhook service logs[0m
+[33m* [0m[32mwh:status[0m[0m:            Check the status of the systemd webhook service[0m
+[33m* [0m[32mwh:test[0m[0m:              Test the webhook listener locally[0m

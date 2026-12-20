@@ -1,7 +1,9 @@
-task: Available tasks for this project:
-* export:        Export the task list
-* init:          Init
-* mklinks:       Make symlinks
-* restart:       Restart service
-* status:        Check service status
-* stop:          Stop service
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mexport[0m[0m:        Export the task list[0m
+[33m* [0m[32minit[0m[0m:          Init[0m
+[33m* [0m[32mmklinks[0m[0m:       Make symlinks[0m
+[33m* [0m[32mrestart[0m[0m:       Restart service[0m
+[33m* [0m[32mstart[0m[0m:         Start service[0m
+[33m* [0m[32mstatus[0m[0m:        Check service status[0m
+[33m* [0m[32mstop[0m[0m:          Stop service[0m
+[33m* [0m[32mstow[0m[0m:          Stow configs[0m

@@ -1,18 +1,19 @@
-task: Available tasks for this project:
-* build:          Build
-* decrypt:        Decrypt sensitive configuration files using SOPS.
-* default:        List all available tasks.
-* deps:           Install dependencies
-* encrypt:        Encrypt sensitive configuration files using SOPS.
-* export:         Export the task list to `task-list.txt`.
-* init:           Init everything
-* init-env:       Initialize the application's environment file.
-* pull:           Pull Docker images for the application.
-* restart:        Restart the application's Docker containers.
-* status:         Check the status of the application's Docker containers.
-* stop:           Stop the application's Docker containers.
-* up:             Run Docker Compose in the foreground.
-* up-d:           Run Docker Compose in the background.
-* update:         Update the application or its running containers.
-* upgrade:        Upgrade the application by pulling the latest changes and updating.
-* watch:          Watch the application's Docker container logs.
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mbuild[0m[0m:                Build[0m
+[33m* [0m[32mdecrypt[0m[0m:              Decrypt sensitive configuration files using SOPS.[0m
+[33m* [0m[32mdefault[0m[0m:              List all available tasks.[0m
+[33m* [0m[32mdeps[0m[0m:                 Install dependencies[0m
+[33m* [0m[32mencrypt[0m[0m:              Encrypt sensitive configuration files using SOPS.[0m
+[33m* [0m[32mexport[0m[0m:               Export the task list to `task-list.txt`.[0m
+[33m* [0m[32minit[0m[0m:                 Init everything[0m
+[33m* [0m[32minit-env[0m[0m:             Initialize the application's environment file.[0m
+[33m* [0m[32mpull[0m[0m:                 Pull Docker images for the application.[0m
+[33m* [0m[32mrestart[0m[0m:              Restart the application's Docker containers.[0m
+[33m* [0m[32mstatus[0m[0m:               Check the status of the application's Docker containers.[0m
+[33m* [0m[32mstop[0m[0m:                 Stop the application's Docker containers.[0m
+[33m* [0m[32mup[0m[0m:                   Run Docker Compose in the foreground.[0m
+[33m* [0m[32mup-d[0m[0m:                 Run Docker Compose in the background.[0m
+[33m* [0m[32mupdate[0m[0m:               Update the application or its running containers.[0m
+[33m* [0m[32mupgrade[0m[0m:              Upgrade the application by pulling the latest changes and updating.[0m
+[33m* [0m[32mverify-secrets[0m[0m:       Checks if the decrypted secret matches the local file[0m
+[33m* [0m[32mwatch[0m[0m:                Watch the application's Docker container logs.[0m

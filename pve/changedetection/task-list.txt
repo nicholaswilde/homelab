@@ -1,14 +1,16 @@
-task: Available tasks for this project:
-* backup:        Backup ChangeDetection
-* clean:         Clean node_modules
-* decrypt:       Decrypt scan.db using SOPS
-* deps:          Install dependencies
-* encrypt:       Encrypt scan.db using SOPS
-* export:        Export the task list
-* init:          Init app
-* mklinks:       Make symlinks
-* restart:       Restart ChangeDetection service
-* start:         Start ChangeDetection service
-* stop:          Stop changedetection service
-* update:        Update ChangeDetection
-* upgrade:       Upgrade ChangeDetection
+[0mtask: Available tasks for this project:
+[0m[33m* [0m[32mbackup[0m[0m:               Backup ChangeDetection[0m
+[33m* [0m[32mclean[0m[0m:                Clean node_modules[0m
+[33m* [0m[32mdecrypt[0m[0m:              Decrypt scan.db using SOPS[0m
+[33m* [0m[32mdeps[0m[0m:                 Install dependencies[0m
+[33m* [0m[32mencrypt[0m[0m:              Encrypt scan.db using SOPS[0m
+[33m* [0m[32mexport[0m[0m:               Export the task list[0m
+[33m* [0m[32minit[0m[0m:                 Init app[0m
+[33m* [0m[32mmklinks[0m[0m:              Make symlinks[0m
+[33m* [0m[32mrestart[0m[0m:              Restart ChangeDetection service[0m
+[33m* [0m[32mstart[0m[0m:                Start ChangeDetection service[0m
+[33m* [0m[32mstatus[0m[0m:               Check ChangeDetection status[0m
+[33m* [0m[32mstop[0m[0m:                 Stop changedetection service[0m
+[33m* [0m[32mupdate[0m[0m:               Update ChangeDetection[0m
+[33m* [0m[32mupgrade[0m[0m:              Upgrade ChangeDetection[0m
+[33m* [0m[32mverify-secrets[0m[0m:       Checks if the decrypted secrets match the local files[0m
