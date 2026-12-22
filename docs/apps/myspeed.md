@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-speedtest: MySpeed
 
 [MySpeed][1] is used to test internet download and upload speeds.
@@ -38,8 +39,6 @@ Make symlinks to repo.
     ```yaml
     --8<-- "traefik/conf.d/myspeed.yaml"
     ```
-
-
 
 ## :simple-task: Task List
 

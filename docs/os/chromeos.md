@@ -2,6 +2,7 @@
 tags:
   - os
 ---
+
 # :fontawesome-brands-chrome: Chrome OS
 
 ## :key: Set Penguin Crostini Password

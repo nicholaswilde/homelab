@@ -8,6 +8,7 @@ description: Automate adding a new application builder to the reprepro modular b
 Automate adding a new application builder to the reprepro modular builders system, ensuring targets for standard and Raspberry Pi architectures (`armv6`, `armv7`) are fully supported.
 
 ## Description
+
 This command simplifies registering a new project in the `pve/reprepro/builders/` workspace, scaffolding the project directory, setting up the compilation/packaging Taskfile, and registering it in the master configurations.
 
 ## Protocol
@@ -35,7 +36,9 @@ This command simplifies registering a new project in the `pve/reprepro/builders/
 4. **Scaffolding Templates:**
 
    ### For Go Projects
+
    Create `pve/reprepro/builders/projects/<project_name>/Taskfile.yml` that invokes GoReleaser using the shared `templates/goreleaser-main.yaml` (which automatically supports `goarch: arm`, `goarm: 6` and `7` for armv6/armv7):
+
    ```yaml
    version: '3'
    vars:
@@ -59,7 +62,9 @@ This command simplifies registering a new project in the `pve/reprepro/builders/
    ```
 
    ### For Rust Projects
+
    Create `pve/reprepro/builders/projects/<project_name>/Taskfile.yml` using `cross` to target cross-compilations (supporting both `arm-unknown-linux-gnueabihf` for `armv6` and `armv7-unknown-linux-gnueabihf` for `armv7` hard float targets):
+
    ```yaml
    version: '3'
    vars:
@@ -112,13 +117,18 @@ This command simplifies registering a new project in the `pve/reprepro/builders/
 
 5. **Register the Project in Configurations:**
    - **Step:** Append the project to the `includes` section of the master `pve/reprepro/builders/Taskfile.yml`:
+
      ```yaml
      includes:
        <project_name>: ./projects/<project_name>/Taskfile.yml
      ```
+
    - **Step:** Append `- task: <project_name>:build` inside the `build-all` task in the master `Taskfile.yml`.
+
    - **Step:** Add the entry `"<project_name>:<project_name>:<owner>/<repo>"` to the `PROJECTS` array in `pve/reprepro/builders/scripts/sync.sh`.
+
    - **Step:** Add mapping in `pve/reprepro/builders/scripts/webhook_trigger.sh` case statement to support individual webhook calls:
+
      ```bash
      "<project_name>") REPO="<owner>/<repo>" ;;
      ```

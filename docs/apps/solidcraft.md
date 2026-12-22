@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-rust: SolidCraft
 
 [SolidCraft][1] is an open-source, parametric 3D CAD application built entirely in pure Rust, running in the browser via WebAssembly with a history-based feature timeline and custom B-rep kernel.

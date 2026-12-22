@@ -2,6 +2,7 @@
 tags:
   - about
 ---
+
 # :construction: Development
 
 The development of my homelab is mainly done by watching YouTube videos and occasionally browsing Reddit.
@@ -32,7 +33,6 @@ My note taking app of preference is [Zensical][24] creating public static sites 
 Generally, the repo is meant to be used as a centralized location for my homelab config files and setup instructions.
 
 This repo is cloned into each container and VM and then updated and maintained on that container and VM.
-
 
 ```shell
 (
@@ -182,9 +182,9 @@ New pages for this site can be created using [jinja2][3] and the `.template.md.j
         ```shell
         APP_NAME="New App" task new > apps/new-app.md
         ```
-        
+
     === "minijinja-cli"
-    
+
         ```shell
         minijinja-cli .template.md.j2 -D app_name="New App" -D app_port=8080 -D config_path=/opt/new-app > apps/new-app.md
         ```
@@ -248,9 +248,9 @@ The old and unused images are then purged to save space in the LXC/VM.
         ```shell
         task upgrade
         ```
-        
+
     === "Manual"
-    
+
         ```shell
         (
           git pull origin
@@ -278,7 +278,7 @@ Cronjobs :alarm_clock: are run on some containers to periodically perform functi
         ```ini
         0 2 * * * * /foo.sh
         ```
-      
+
 ## :handshake: Services
 
 Systemd services are used to keep processes running in the background.
@@ -308,7 +308,7 @@ Logs are used to debug applications. They may be looked at once or followed get 
 ??? example
 
     === "Once"
-    
+
         ```shell
         docker logs immich-server
         ```
@@ -319,11 +319,9 @@ Logs are used to debug applications. They may be looked at once or followed get 
         docker logs immich-server -f
         ```
 
-## :bell: Notifications 
+## :bell: Notifications
 
 My preferred form of notifications in my Homelab are email via [mailrise][17] because they are lasting and not easily dismissed.
-
-
 
 ## :link: References
 

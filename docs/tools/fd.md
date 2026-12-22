@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :file_folder: fd
 
 [fd][1] is a simple, fast, and user-friendly alternative to `find`.

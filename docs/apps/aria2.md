@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-homepage: aria2
 
 ## :hammer_and_wrench: Installation
@@ -10,7 +11,7 @@ tags:
 !!! example ""
 
     :material-console-network: Default Port: `6880`
-    
+
     :material-information-outline: Within the LXC console, run `cat rpc.secret` to display the rpc-secret. Copy this token and paste it into the Aria2 RPC Secret Token box within the AriaNG Settings. Then, click the reload AriaNG button.
 
 !!! code ""

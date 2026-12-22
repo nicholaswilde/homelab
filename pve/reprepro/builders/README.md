@@ -37,7 +37,8 @@ Manage the builders workspace from the `builders/` directory:
 
 Automated builds and repository syncs are handled by a `webhook` daemon running on port **`9000`**.
 
-### Available Webhook Endpoints:
+### Available Webhook Endpoints
+
 1. **`/hooks/sync`** or **`/hooks/update-app`**:
    - Triggers the master `builders/scripts/sync.sh` script.
    - Iterates through all registered builders to fetch, compile, and upload any outdated packages automatically.
@@ -52,18 +53,24 @@ Automated builds and repository syncs are handled by a `webhook` daemon running 
 To register a new project in the modular builder framework, follow these steps:
 
 ### 1. Scaffold the Project Directory
-Create `projects/<project-name>` containing a `Taskfile.yml` and `nfpm.yaml` (if packaging a custom binary). 
+
+Create `projects/<project-name>` containing a `Taskfile.yml` and `nfpm.yaml` (if packaging a custom binary).
 
 ### 2. Define the Build Tasks
+
 The project's local `Taskfile.yml` must define a `build` task that outputs the final `.deb` packages to the shared `dist/` directory.
 
 ### 3. Register in Master `Taskfile.yml`
+
 Include your project in the master `pve/reprepro/builders/Taskfile.yml`:
+
 ```yaml
 includes:
   <project-name>: ./projects/<project-name>/Taskfile.yml
 ```
+
 Also, append the build target under `build-all` task:
+
 ```yaml
   build-all:
     cmds:
@@ -72,7 +79,9 @@ Also, append the build target under `build-all` task:
 ```
 
 ### 4. Register in Check-Update Sync Script
+
 Open `pve/reprepro/builders/scripts/sync.sh` and add your project to the `PROJECTS` list:
+
 ```bash
 PROJECTS=(
   ...
@@ -81,7 +90,9 @@ PROJECTS=(
 ```
 
 ### 5. Register in Webhook Script (If Triggered Individually)
+
 If the project needs to support dedicated webhook triggers, map the incoming payload name in `pve/reprepro/builders/scripts/webhook_trigger.sh`:
+
 ```bash
 case "$APP" in
     ...

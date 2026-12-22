@@ -72,12 +72,19 @@ tasks:
     ignore_error: true
 
   markdownlint:
-    desc: Run markdownlint-cli
+    aliases:
+      - lint:md
+    desc: Lint Markdown files with rumdl
     cmds:
-      - >-
-        docker run --rm -it -v ${PWD}:/markdown:ro
-        06kellyjac/markdownlint-cli .
+      - rumdl check .
     ignore_error: true
+
+  fmt:md:
+    aliases:
+      - markdownlint-fix
+    desc: Format Markdown files with rumdl
+    cmds:
+      - rumdl fmt .
 
   yamllint:
     desc: Run yamllint
@@ -198,14 +205,14 @@ tasks:
       - pvectl logs --since 1h --limit 50 {{.CLI_ARGS}}
 
   pve:cluster:
-    desc: Show Proxmox cluster quorum and member status
+    desc: Show Proxmox cluster quorum and member status across all clusters and standalone nodes
     cmds:
-      - pvectl cluster status {{.CLI_ARGS}}
+      - pvectl {{if .NODE}}-n {{.NODE}} {{end}}cluster status {{if not .NODE}}--all {{end}}{{.CLI_ARGS}}
 
   pve:storage:
     desc: Inspect active Proxmox storage pools and capacity
     cmds:
-      - pvectl storage --active
+      - pvectl storage --active {{.CLI_ARGS}}
 
   pve:tasks:
     desc: List recent failed Proxmox node tasks
@@ -258,7 +265,7 @@ tasks:
       - pvectl templates upload {{.CLI_ARGS}}
 
   pve:templates:prune:
-    desc: Prune older LXC OS templates while keeping newest N per node/storage
+    desc: Prune older LXC OS templates while keeping newest N per node/storage (pass -- --dry-run or -- --force)
     cmds:
       - pvectl templates prune --keep {{.KEEP | default "2"}} {{.CLI_ARGS}}
 

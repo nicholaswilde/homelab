@@ -2,6 +2,7 @@
 tags:
   - reference
 ---
+
 # :smile: Emoji
 
 Emoji that are used on this site.

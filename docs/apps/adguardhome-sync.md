@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-adguard: Adguard Home Sync
 
 [AdGuard Home Sync][1] is used to sync settings between my [AdGuard Home][2] instances.
@@ -14,7 +15,7 @@ It is installed only on the primary instance and is scheduled to run once a day,
 !!! example ""
 
     :material-console-network: Default Port: `8080`
-    
+
     :material-information-outline: Binary path: `/usr/local/bin`
 
 ```shell title="Install"
@@ -46,7 +47,7 @@ task install
         ```shell
         curl -Lo /etc/systemd/system/adguardhome-sync.service https://github.com/nicholaswilde/homelab/raw/refs/heads/main/pve/adguardhome-sync/adguardhome-sync.service
         ```
-    
+
     === "Manual"
 
         ```ini title="/opt/adguardhome-sync/adguardhome-sync.service"
@@ -60,9 +61,9 @@ task install
         [Install]
         WantedBy = multi-user.target
         ```
-      
+
         !!! code "Enable service"
-        
+
             ```shell
             ( 
              cp /opt/adguardhome-sync/adguardhome-sync.service /etc/systemd/system/ && \
@@ -71,6 +72,7 @@ task install
              systemctl status adguardhome-sync.service
             ) 
             ```
+
 ## :rocket: Upgrade
 
 !!! code ""

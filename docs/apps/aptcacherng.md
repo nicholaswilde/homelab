@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :material-cached: Apt-Cacher NG
 
 [Apt-Cacher NG][1] is used as a cache system for the debian based apt management system.
@@ -12,7 +13,7 @@ tags:
 !!! example ""
 
     :material-console-network: Default Interface: `3142/acng-report.html`
-    
+
     :material-information-outline: Configuration path: `/etc/apt-cacher-ng`
 
 !!! code ""

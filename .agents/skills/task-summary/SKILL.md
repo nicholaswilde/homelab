@@ -20,6 +20,7 @@ Automatically summarize the work done in the current task and draft a Git Note o
 
 3. **Draft Summary / Git Note:**
    - Generate a summary draft in the following format:
+
      ```markdown
      ### Task Summary: <Description>
      - **Summary**: <Brief summary of changes and "why">

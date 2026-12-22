@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :key: SOPS
 
 [SOPS][1] is used to encrypt and decrypt secrets in my homelab.
@@ -21,9 +22,9 @@ Other files are encrypted that have secrets, such as yaml config or sqlite db fi
         ```shell
         apt install sops
         ```
-        
+
     === "brew"
-    
+
         ```shell
         brew install sops
         ```
@@ -70,9 +71,9 @@ Other files are encrypted that have secrets, such as yaml config or sqlite db fi
         ```bash
         curl -LO https://github.com/nicholaswilde/homelab/raw/refs/heads/main/.sops.yaml
         ```
-        
+
     === "Manual"
-    
+
         ```yaml
         ---
         creation_rules:
@@ -92,9 +93,9 @@ Other files are encrypted that have secrets, such as yaml config or sqlite db fi
         ```shell
         task encrypt
         ```
-        
+
     === ".env"
-    
+
         ```shell
         sops -e .env > .env.enc
         ```
@@ -108,9 +109,9 @@ Other files are encrypted that have secrets, such as yaml config or sqlite db fi
         ```shell
         task decrypt
         ```
-        
+
     === ".env"
-    
+
         ```shell
         sops -d --input-type dotenv --output-type dotenv .env.enc > .env
         ```

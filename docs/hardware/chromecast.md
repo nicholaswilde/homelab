@@ -3,6 +3,7 @@ tags:
   - hardware
   - google
 ---
+
 # :tv: Chromecast
 
 I use Chromecasts for casting content to various TVs.

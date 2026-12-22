@@ -8,6 +8,7 @@ description: Update the Gatus dashboard by syncing configuration changes, decryp
 Update the `gatus` dashboard by syncing configuration changes, decrypting secrets, and restarting the service.
 
 ## Description
+
 Syncs the `gatus` dashboard configuration via `pvectl`, decrypts the `config.yaml` and `.env` files, and restarts the service to apply changes.
 
 ## Protocol

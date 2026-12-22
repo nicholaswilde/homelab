@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-authentik: authentik
 
 [authentik][1] is used as a single sign on provider. This is so I don't have different logins for

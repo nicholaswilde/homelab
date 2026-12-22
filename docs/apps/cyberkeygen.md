@@ -4,6 +4,7 @@ tags:
   - proxmox
   - docker
 ---
+
 # ![cyberkeygen](https://raw.githubusercontent.com/karthik558/CyberKeyGen/refs/heads/main/public/favicon.png){ width="32" } CyberKeyGen
 
 [CyberKeyGen][1] is used as a simple password generator.
@@ -76,9 +77,9 @@ repo is pulled and the Docker container is pulled and restarted.
         ```shell
         task upgrade
         ```
-        
+
     === "Manual"
-    
+
         ```shell
         (
           git pull origin

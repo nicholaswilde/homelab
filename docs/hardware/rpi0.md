@@ -3,6 +3,7 @@ tags:
   - rpi
   - bare-metal
 ---
+
 # :simple-raspberrypi: Raspberry Pi Zero W
 
 DietPi is selected for this device due to its lightweight footprint, which is ideal for the limited resources (single-core CPU, 512MB RAM) of the Zero W.
@@ -34,7 +35,7 @@ This document details the physical build, bill of materials, and hardware-level 
 
 ### :hammer_and_wrench: Assembly & Layout
 
-Because the Pi Zero W lacks an onboard ethernet port, the USB-to-Ethernet adapter is required to eliminate Wi-Fi jitter, bringing network delivery accuracy down to the 50–200 µs range. 
+Because the Pi Zero W lacks an onboard ethernet port, the USB-to-Ethernet adapter is required to eliminate Wi-Fi jitter, bringing network delivery accuracy down to the 50–200 µs range.
 
 The active GPS antenna requires a clear view of the sky. Route the SMA cable from the MAX-M8Q HAT to a window sill. Avoid placing the antenna near heavy electromagnetic interference (e.g., directly on top of the UniFi Cloud Gateway or Proxmox nodes).
 

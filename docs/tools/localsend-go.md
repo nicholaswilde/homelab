@@ -2,6 +2,7 @@
 tags:
   - tools
 ---
+
 # LocalSend Go
 
 [LocalSend Go][1] is a command line implementation of LocalSend.

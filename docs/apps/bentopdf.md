@@ -4,6 +4,7 @@ tags:
   - vm
   - proxmox
 ---
+
 # :simple-bentopdf: BentoPDF
 
 [BentoPDF][3] is a self-hosted, minimalist web-based PDF editor that focuses on simplicity and ease of use for basic PDF manipulations.
@@ -15,7 +16,7 @@ I use BentoPDF in conjunction with [Stirling PDF][4] to provide a comprehensive 
 !!! example ""
 
     :material-console-network: Default Port: `8080`
-    
+
     :material-information-outline: Configuration path: `/opt/bentopdf`
 
 !!! code ""

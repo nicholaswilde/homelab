@@ -4,6 +4,7 @@ tags:
   - rpi
   - arm64
 ---
+
 # :simple-raspberrypi: Raspberry Pi 4 8GB
 
 I recently converted my [Raspberry Pi 4 8GB][1] to run [Home Assistant][12] so that I can use my [NUC][13] as another
@@ -87,7 +88,7 @@ Combine the `vendorId` and `deviceId` to get make up the `quirks`.
         ```shell
         sed -i '1s/$/ usb-storage.quirks=152d:1561:u console=serial0,115200 console=tty1 root=PARTUUID=fcf4cb94-02 rootfstype=ext4 elevator=deadline fsck.repair=yes rootwait/' cmdline.txt
         ```
-        
+
     === "Manual"
 
         ```
@@ -97,13 +98,13 @@ Combine the `vendorId` and `deviceId` to get make up the `quirks`.
 !!! abstract "`/boot/firmware/config.txt`"
 
     === "Automatic"
-    
+
         ```shell
         echo program_usb_boot_mode=1 | sudo tee -a config.txt
         ```
 
     === "Manual"
-    
+
         ```shell
         program_usb_boot_mode=1
         ```
@@ -126,7 +127,7 @@ Combine the `vendorId` and `deviceId` to get make up the `quirks`.
 !!! code ""
 
     === "sudo"
-    
+
         ```shell
         sudo raspi-config
         sudo rpi-update
@@ -134,7 +135,7 @@ Combine the `vendorId` and `deviceId` to get make up the `quirks`.
         ```
 
     === "root"
-    
+
         ```shell
         raspi-config
         rpi-update
@@ -152,6 +153,7 @@ See [Raspberry Pi 5 16GB][8].
     ```shell
     curl https://download.argon40.com/argonfanhat.sh | bash
     ```
+
 !!! code "Uninstall"
 
     ```shell
@@ -211,13 +213,13 @@ To test the network speed, use `iperf3`.
 - <https://github.com/jiangcuo/Proxmox-Port/wiki/Install-Proxmox-VE-on-Debian-bookworm>
 - <https://mirrors.apqa.cn/proxmox/isos/>
 
-[1]: <https://www.raspberrypi.com/products/raspberry-pi-4-model-b/> 
-[3]: <https://www.raspberrypi.com/software/operating-systems/> 
-[6]: <https://www.makeuseof.com/how-to-boot-raspberry-pi-ssd-permanent-storage/>> 
-[8]: <./rpi5.md> 
-[9]: <https://cdn.shopify.com/s/files/1/0556/1660/2177/files/Argon_Fan_Hat.pdf> 
-[11]: <https://jamesachambers.com/fixing-storage-adapters-for-raspberry-pi-via-firmware-updates/comment-page-1/> 
-[12]: <https://github.com/nicholaswilde/home-assistant> 
-[13]: <./nuc.md> 
-[14]: <https://wiki.52pi.com/index.php?title=EP-0171> 
+[1]: <https://www.raspberrypi.com/products/raspberry-pi-4-model-b/>
+[3]: <https://www.raspberrypi.com/software/operating-systems/>
+[6]: <https://www.makeuseof.com/how-to-boot-raspberry-pi-ssd-permanent-storage/>>
+[8]: <./rpi5.md>
+[9]: <https://cdn.shopify.com/s/files/1/0556/1660/2177/files/Argon_Fan_Hat.pdf>
+[11]: <https://jamesachambers.com/fixing-storage-adapters-for-raspberry-pi-via-firmware-updates/comment-page-1/>
+[12]: <https://github.com/nicholaswilde/home-assistant>
+[13]: <./nuc.md>
+[14]: <https://wiki.52pi.com/index.php?title=EP-0171>
 [15]: <https://argon40.com/products/argon-fan-hat>

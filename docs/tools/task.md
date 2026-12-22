@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :simple-task: Task
 
 [Task][1] is used to help automate tasks, such as `make`.
@@ -15,9 +16,9 @@ tags:
         ```shell
         apt install task
         ```
-        
+
     === "installer"
-    
+
         ```shell
         curl https://installer.l.nicholaswilde.io/go-task/task! | bash
         ```

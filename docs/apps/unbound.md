@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # ![unbound][1]{ width="32" } Unbound
 
 [Unbound][2] is used as a recursive DNS resolver and cacher.
@@ -12,7 +13,7 @@ tags:
 !!! example ""
 
     :material-console-network: Default Port: `5335`
-    
+
     :material-information-outline: Configuration path: `/etc/unbound/unbound.conf.d/unbound.conf`
 
 !!! code ""

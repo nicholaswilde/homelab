@@ -3,6 +3,7 @@ tags:
   - hardware
   - unifi
 ---
+
 # :simple-ubiquiti: UniFi
 
 I have a UniFi network setup with the following devices.
@@ -69,7 +70,7 @@ jq -r '.[] | {name: .name, desc: .desc, id: ._id, protected: .attr_no_delete}'
 
 Capture the `default` network `id` in a variable:
 
-```
+```text
 DEFAULT_ID=$(mongo --quiet --port 27117 ace --eval "printjsononeline(db.site.find().toArray())" | sed 's/ObjectId(//g; s/UUID(//g; s/)//g' | jq -r '.[] | select(.name=="default") | ._id')
 echo $DEFAULT_ID
 ```
@@ -94,6 +95,7 @@ jq -r '.[] | select(.name=="default") | {name, desc, id: ._id, protected: .attr_
 ### :material-console: Manual Procedure
 
 #### 1. Access the Database
+
 SSH into your UniFi Controller (e.g., your CloudKey at `192.168.1.148`) and connect to the local MongoDB instance:
 
 ```shell
@@ -114,8 +116,8 @@ List all sites to find the `_id` for both the current "default" site and the one
 db.site.find()
 ```
 
-  * **\[ID_1\]**: The `_id` of the site where `"name": "default"`.
-  * **\[ID_2\]**: The `_id` of your target site (e.g., "Main Site").
+- **\[ID_1\]**: The `_id` of the site where `"name": "default"`.
+- **\[ID_2\]**: The `_id` of your target site (e.g., "Main Site").
 
 #### 3. Swap Default Attributes
 
@@ -129,7 +131,7 @@ db.site.update({ _id: ObjectId("[ID_1]") }, { $unset: { attr_hidden_id: "", attr
 
 Assign default flags to new site
 
-```
+```text
 db.site.update({ _id: ObjectId("[ID_2]") }, { $set: { attr_hidden_id: "default", attr_no_delete: true } })
 ```
 
@@ -144,6 +146,6 @@ systemctl restart unifi
 
 ## :link: References
 
-  - [Ubiquiti Community Wiki - Changing Default Site](https://ubntwiki.com/guides/changing_the_default_site_in_unifi)
-  - [UniFi Hardware Documentation](https://www.google.com/search?q=unifi.md)
-  - <https://ui.com/>
+- [Ubiquiti Community Wiki - Changing Default Site](https://ubntwiki.com/guides/changing_the_default_site_in_unifi)
+- [UniFi Hardware Documentation](https://www.google.com/search?q=unifi.md)
+- <https://ui.com/>

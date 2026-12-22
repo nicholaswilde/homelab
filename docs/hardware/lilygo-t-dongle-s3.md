@@ -4,6 +4,7 @@ tags:
   - lilygo
   - t-dongle-s3
 ---
+
 # :material-chip: LilyGo T-Dongle S3
 
 The [LilyGo T-Dongle S3][1] is a compact and versatile development board based on the Espressif ESP32-S3. It is designed for a wide range of IoT applications and projects that require wireless connectivity and low power consumption.
@@ -17,10 +18,13 @@ To use the T-Dongle S3, you will need to set up your development environment wit
 1.  **Install the Arduino IDE**: If you don't have it already, download and install the [Arduino IDE][2].
 2.  **Add ESP32 Board Support**:
     - Open the Arduino IDE and go to `File > Preferences`.
+
     - In the "Additional Board Manager URLs" field, add the following URL:
-      ```
+
+      ```text
       https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
       ```
+
     - Go to `Tools > Board > Boards Manager...`, search for "esp32", and install the "esp32" by Espressif Systems.
 3.  **Select the Board**:
     - Go to `Tools > Board` and under the "ESP32 Arduino" section, select "ESP32S3 Dev Module".
@@ -28,9 +32,11 @@ To use the T-Dongle S3, you will need to set up your development environment wit
 ### PlatformIO
 
 1.  **Install Visual Studio Code and PlatformIO**: If you don't have it, install [Visual Studio Code][3] and the [PlatformIO IDE extension][4].
+
 2.  **Create a new project**:
     - Open PlatformIO and create a new project.
     - For the board, search for "ESP32-S3-DevKitC-1" or a similar generic ESP32-S3 board.
+
 3.  **Configure `platformio.ini`**:
     - Your `platformio.ini` file should look something like this:
 

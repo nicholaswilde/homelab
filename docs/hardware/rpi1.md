@@ -3,6 +3,7 @@ tags:
   - rpi
   - bare-metal
 ---
+
 # :simple-raspberrypi: Raspberry Pi 1 Model B+
 
 I am still running the [Raspberry Pi 1 Model B+][1], my first RPi board.

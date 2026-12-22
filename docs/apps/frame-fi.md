@@ -4,6 +4,7 @@ tags:
   - proxmox
   - rclone
 ---
+
 # :signal_strength: FrameFi :frame_photo:
 
 [FrameFi][1] is an application used to display pictures on my digital picture frame using a [LILYGO T-Dongle S3][2]. This documentation focuses on how to download images from a Google Photos album using `rclone` so that the photos can then be synced with the frame.
@@ -70,7 +71,7 @@ To download images from your configured Google Photos album, simply run the `dow
 !!! code "Download Images"
 
     === "Task"
-        
+
         ```shell
         task download
         ```
@@ -80,7 +81,6 @@ To download images from your configured Google Photos album, simply run the `dow
         ```shell
         ./download.sh
         ```
-
 
 This will execute the `download.sh` script, which will:
 
@@ -131,7 +131,6 @@ If you need to remove the crontab job, you can edit your crontab and delete the 
     ```
 
     Locate and delete the line containing `download.sh`.
-
 
 ## :simple-task: Task List
 

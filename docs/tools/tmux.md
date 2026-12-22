@@ -2,6 +2,7 @@
 tags:
   - tool
 ---
+
 # :computer: tmux
 
 [tmux][1] is a terminal multiplexer.

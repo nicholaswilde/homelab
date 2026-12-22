@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # ![Stirling PDF](https://cdn.jsdelivr.net/gh/selfhst/icons/webp/stirling-pdf.webp){ width="32" } Stirling PDF
 
 [Stirling PDF][1] is a powerful, self-hosted web-based PDF manipulation tool that offers a wide range of features, including merging, splitting, OCR, and advanced conversions.

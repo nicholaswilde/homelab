@@ -8,6 +8,7 @@ description: Update the Homepage dashboard by syncing configuration changes via 
 Update the `homepage` dashboard by syncing configuration changes and restarting the service.
 
 ## Description
+
 Syncs the `homepage` dashboard configuration via `pvectl` and restarts the service to apply changes.
 
 ## Protocol

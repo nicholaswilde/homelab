@@ -4,6 +4,7 @@ tags:
   - vm
   - proxmox
 ---
+
 # :simple-withoutbg: withoutbg
 
 ## :hammer_and_wrench: Installation
@@ -11,7 +12,6 @@ tags:
 !!! example ""
 
     :material-console-network: Default Port: `3000` (Frontend), `8000` (Backend)
-
 
 !!! code ""
 

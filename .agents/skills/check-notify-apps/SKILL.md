@@ -8,6 +8,7 @@ description: Compare GitHub release notifications with homelab web application v
 Compare GitHub release notifications against currently installed versions of homelab web applications deployed across Proxmox LXC containers and Docker using `relwatch notify`.
 
 ## When to Use
+
 - User asks: "compare github notifications with my web app versions"
 - User asks: "are there any web app release notifications?"
 - User asks: "check github notifications for homelab apps"
@@ -34,6 +35,7 @@ relwatch notify --group apps --upgrade --yes --mark-read
 ```
 
 ## How It Works
+
 1. Fetches unread (or `--all`) GitHub notifications filtered to `Release` events and resolves release tags.
 2. Matches notification repositories against `[[targets]]` in `.relwatch.toml` (`group = "apps"`) or GHCR images in `[compose].scan_paths` (`--group compose`).
 3. Probes installed versions concurrently on target Proxmox LXC containers via `pct exec` (`ssh-pct`).

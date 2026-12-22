@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :page_with_curl: yamllint-rs
 
 [yamllint-rs][1] is a fast, high-performance YAML linter written in Rust, designed as a drop-in replacement for the Python-based `yamllint`.

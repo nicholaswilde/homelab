@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # eza
 
 [eza][1] is a modern alternative to `ls`.
@@ -69,6 +70,7 @@ Here are some common ways to use `eza`, demonstrating its features beyond the st
     ```bash
     eza -la --header
     ```
+
 !!! code "Display files as a tree (limited to 2 levels deep)"
 
     ```bash
@@ -84,6 +86,7 @@ Here are some common ways to use `eza`, demonstrating its features beyond the st
     ```bash
     eza -la --icons --git
     ```
+
 !!! code "Sort by file size, largest first"
 
     ```bash

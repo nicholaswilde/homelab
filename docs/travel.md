@@ -2,6 +2,7 @@
 tags:
   - travel
 ---
+
 # :airplane: Travel
 
 My network setup when traveling.

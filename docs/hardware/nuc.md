@@ -4,6 +4,7 @@ tags:
   - proxmox
   - amd64
 ---
+
 # :simple-intel: Intel NUC
 
 I'm in the process of converting my [Intel NUC][2] to be used as another `amd64` Proxmox node.

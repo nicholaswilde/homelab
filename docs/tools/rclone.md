@@ -2,6 +2,7 @@
 tags:
   - tools
 ---
+
 # ![rclone](https://cdn.jsdelivr.net/gh/selfhst/icons/png/rclone.png){ width="32" } rclone
 
 [rclone][1] is used to sync files between online services and my homelab.
@@ -164,7 +165,7 @@ The initial setup for drive involves getting a token from Google drive which you
 
 See the remote setup docs for how to set it up on a machine with no Internet browser available.
 
-Note that rclone runs a webserver on your local machine to collect the token as returned from Google if using web browser to automatically authenticate. This only runs from the moment it opens your browser to the moment you get back the verification code. This is on http://127.0.0.1:53682/ and it may require you to unblock it temporarily if you are running a host firewall, or use manual mode.
+Note that rclone runs a webserver on your local machine to collect the token as returned from Google if using web browser to automatically authenticate. This only runs from the moment it opens your browser to the moment you get back the verification code. This is on <http://127.0.0.1:53682/> and it may require you to unblock it temporarily if you are running a host firewall, or use manual mode.
 
 You can then use it like this,
 

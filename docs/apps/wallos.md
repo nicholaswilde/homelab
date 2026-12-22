@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :material-wallet: Wallos
 
 [Wallos][1] is a self-hosted personal finance management software.

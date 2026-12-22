@@ -3,6 +3,7 @@ tags:
   - hardware
   - roborock
 ---
+
 # :robot: Roborock Vacuum
 
 "Rosie" is my Roborock robot vacuum.

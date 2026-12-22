@@ -8,6 +8,7 @@ description: Compare installed version of a homelab LXC web app (stirling-pdf, d
 Compare installed versions of homelab LXC web apps against upstream releases using `relwatch` and `.relwatch.toml`.
 
 ## When to Use
+
 - User asks: "what version of `<app>` is installed?"
 - User asks: "is `<app>` up to date?"
 - User asks: "compare installed vs released version of `<app>`"
@@ -39,4 +40,5 @@ task check:vms
 ```
 
 ## Configuration
+
 All app targets, nodes, VMIDs, probe commands, regexes, and aliases are defined in `.relwatch.toml` under `[groups.apps]`.

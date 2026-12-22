@@ -2,6 +2,7 @@
 tags:
   - proxmox
 ---
+
 # :simple-proxmox: Proxmox
 
 [Proxmox][1] is the hypervisor that I am using on most of my hardware.
@@ -152,7 +153,7 @@ A maintenance script that automates the process of keeping LXC templates up-to-d
     ID: `pve-backups`
 
     Server: `omv.l.nicholaswilde.io`
-    
+
     Export: `/export/pve-backups`
 
 !!! example "pve-shared"
@@ -250,13 +251,13 @@ WIP
     `Datacenter -> Permissions -> Realms`
 
     Issuer URL: `http://authentik.l.nicholaswilde.io/application/o/proxmox`
-    
+
     Realm: `authentik`
 
     Client ID: `from authentik`
-    
+
     Client Key: `from authentik`
-    
+
     Autocreate Users: :white_check_mark:
 
     Username Claim: `username`
@@ -266,15 +267,15 @@ WIP
 !!! code "Create a partition"
 
     === "root"
-    
+
         ```shell
         sgdisk -N 1 /dev/sdb
         ```
-    
+
 !!! code "Create a \[P\]hysical \[V\]olume (PV) without confirmation and 250K metadatasize."
 
     === "root"
-    
+
         ```shell
         pvcreate --metadatasize 250k -y -ff /dev/sdb1
         ```
@@ -282,7 +283,7 @@ WIP
 !!! code "Create a volume group named `vmdata` on /dev/sdb1"
 
     === "root"
-    
+
         ```shell
         vgcreate vmdata /dev/sdb1
         ```
@@ -292,7 +293,7 @@ WIP
 !!! code ""
 
     === "root"
-    
+
         ```shell
         lvcreate -L 80G -T -n vmstore vmdata
         ```
@@ -302,13 +303,13 @@ WIP
 !!! tip
 
     This can be done from the GUI, but sometimes the LXC doesn't register the change.
-    
+
 From node
 
 !!! code "Stop the LXC"
 
     === "root"
-    
+
         ```shell
         pct stop 108
         ```
@@ -316,7 +317,7 @@ From node
 !!! code "Increase the absolute size to 20G"
 
     === "root"
-    
+
         ```shell
         pct resize 108 rootfs 20G
         ```
@@ -324,7 +325,7 @@ From node
 !!! code "Check the file system"
 
     === "root"
-    
+
         ```shell
         e2fsck -f /dev/pve/vm-108-disk-0
         ```
@@ -332,7 +333,7 @@ From node
 !!! code "Resize the file system (optional)"
 
     === "root"
-        
+
         ```shell
         resize2fs /dev/pve/vm-108-disk-0
         ```
@@ -340,7 +341,7 @@ From node
 !!! code "Start the LXC"
 
     === "root"
-    
+
         ```shell
         pct start 108
         ```
@@ -385,17 +386,16 @@ From inside of the VM, not from the control node.
     )
     ```
 
-
 !!! code "check free space"
 
     === "root"
-    
+
         ```shell
         fdisk -l
         ```
 
     === "sudo"
-    
+
         ```shell
         sudo fdisk -l
         ```
@@ -403,13 +403,13 @@ From inside of the VM, not from the control node.
 !!! code "Extend physical drive partition"
 
     === "root"
-        
+
         ```shell
         growpart /dev/sda 3
         ```
 
     === "sudo"
-        
+
         ```shell
         sudo growpart /dev/sda 3
         ```
@@ -417,17 +417,17 @@ From inside of the VM, not from the control node.
 !!! code "See physical drive"
 
     === "root"
-    
+
         ```shell
         pvdisplay
         ```
-        
+
     === "sudo"
-    
+
         ```shell
         sudo pvdisplay
         ```
-    
+
     ```shell title="Output"
     --- Physical volume ---
     PV Name               /dev/sda3
@@ -444,27 +444,27 @@ From inside of the VM, not from the control node.
 !!! code "Instruct LVM that disk size has changed"
 
     === "root"
-    
+
         ```shell
         pvresize /dev/sda3
         ```
 
     === "sudo"
-    
+
         ```shell
         sudo pvresize /dev/sda3
         ```
-        
+
 !!! success "Check physical drive if has changed"
 
     === "root"
-    
+
         ```shell
         pvdisplay
         ```
 
     === "sudo"
-    
+
         ```shell
         sudo pvdisplay
         ```
@@ -487,13 +487,13 @@ From inside of the VM, not from the control node.
 !!! code "View starting LV"
 
     === "root"
-    
+
         ```shell
         lvdisplay
         ```
 
     === "sudo"
-    
+
         ```shell
         sudo lvdisplay
         ```
@@ -501,13 +501,13 @@ From inside of the VM, not from the control node.
 !!! code "Resize LV"
 
     === "root"
-    
+
         ```shell
         lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
         ```
 
     === "sudo"
-    
+
         ```shell
         sudo lvextend -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
         ```
@@ -515,13 +515,13 @@ From inside of the VM, not from the control node.
 !!! success "View changed LV"
 
     === "root"
-    
+
         ```shell
         lvdisplay
         ```
 
     === "sudo"
-    
+
         ```shell
         sudo lvdisplay
         ```
@@ -539,7 +539,7 @@ From inside of the VM, not from the control node.
         ```shell
         resize2fs /dev/ubuntu-vg/ubuntu-lv
         ```
-        
+
     === "sudo"
 
         ```shell
@@ -549,17 +549,17 @@ From inside of the VM, not from the control node.
 !!! success "Confirm results"
 
     === "root"
-    
+
         ```shell
         fdisk -l
         ```
 
     === "sudo"
-        
+
         ```shell
         sudo fdisk -l
         ```
-      
+
     ```shell title="Output"
     Disk /dev/sda: 60 GiB, 64424509440 bytes, 125829120 sectors
     Disk model: QEMU HARDDISK
@@ -586,7 +586,7 @@ From inside of the VM, not from the control node.
 !!! code "Run on all nodes"
 
     === "root"
-    
+
         ```shell
         (
           cd /root/.ssh && \
@@ -597,7 +597,7 @@ From inside of the VM, not from the control node.
         ```
 
     === "sudo"
-    
+
         ```shell
         (
           cd /root/.ssh && \
@@ -620,7 +620,7 @@ From inside of the VM, not from the control node.
     ```shell
     ls -n /dev/disk/by-id/
     ```
-    
+
 !!! code "Attach the disk to the VM"
 
     ```
@@ -670,7 +670,7 @@ Create app password for the account.
 2. Select app: `Mail`
 3. Select device: `Other`
 4. Type in: `Proxmox` or whatever you want here
-  
+
 !!! code "Write gmail credentials to file and hash it"
 
     ```bash
@@ -682,9 +682,9 @@ Create app password for the account.
     ```shell    
     chmod 600 /etc/postfix/sasl_passwd
     ```
-    
+
 !!! code "Generate `/etc/postfix/sasl_passwd.db`"
-    
+
     ```shell
     postmap hash:/etc/postfix/sasl_passwd
     ```
@@ -786,13 +786,13 @@ This is especially important for thinly-provisioned disks.
 
 Here’s a breakdown of the command and the process:
 
-- `sudo`: Runs the command as the 'root' superuser, which is required.
+* `sudo`: Runs the command as the 'root' superuser, which is required.
 
-- `fstrim`: The command to "trim" or discard unused blocks.
+* `fstrim`: The command to "trim" or discard unused blocks.
 
-- `-a`: (all) Runs the command on all mounted filesystems that support it.
+* `-a`: (all) Runs the command on all mounted filesystems that support it.
 
-- `-v`: (verbose) Prints out how much space was trimmed from each filesystem.
+* `-v`: (verbose) Prints out how much space was trimmed from each filesystem.
 
 !!! code ""
 
@@ -879,13 +879,13 @@ Change root password
 View the IP address
 
 === "root"
-    
+
     ```
     hostname -I
     ```
 
 === "sudo"
-    
+
     ```
     hostname -I
     ```
@@ -893,7 +893,7 @@ View the IP address
 ### PVE Nodes
 
 === "root"
-    
+
     ```shell
     apt install corosync-qdevice
     ```
@@ -901,7 +901,7 @@ View the IP address
 Install the corosync-qdevice package on all nodes
 
 === "root"
-    
+
     ```shell
     pvecm qdevice setup <qdevice_ip_address>
     ```
@@ -909,10 +909,11 @@ Install the corosync-qdevice package on all nodes
 Check the results
 
 === "root"
-    
+
     ```shell
     pvecm status
     ```
+
 ## Theme Switching - [ProxMorph][12]
 
 ### Install
@@ -929,10 +930,10 @@ bash <(curl -fsSL https://raw.githubusercontent.com/IT-BAER/proxmorph/main/insta
 
 ## :link: References
 
-- <https://community-scripts.github.io/ProxmoxVE/scripts?id=homepage>
-- <https://pimox-scripts.com/scripts?id=Homepage>
-- <https://pve.proxmox.com/wiki/>
-- <https://pve.proxmox.com/pve-docs/chapter-pvecm.html#_corosync_external_vote_support>
+* <https://community-scripts.github.io/ProxmoxVE/scripts?id=homepage>
+* <https://pimox-scripts.com/scripts?id=Homepage>
+* <https://pve.proxmox.com/wiki/>
+* <https://pve.proxmox.com/pve-docs/chapter-pvecm.html#_corosync_external_vote_support>
 
 [1]: <https://www.proxmox.com/en/>
 [2]: <https://pve.proxmox.com/wiki/Cluster_Manager#_remove_a_cluster_node>

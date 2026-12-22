@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-homepage: homepage
 
 [homepage][1] is my landing 🛬 page for my most frequented sites as well as my internal web pages.
@@ -16,7 +17,7 @@ I make this my 🏠 button as well as my new tab in Chrome so that it launches e
 !!! example ""
 
     :material-console-network: Default Port: `3000`
-    
+
     :material-information-outline: Configuration (bookmarks.yaml, services.yaml, widgets.yaml) path: `/opt/homepage/config/`
 
 !!! code ""
@@ -44,7 +45,7 @@ I make this my 🏠 button as well as my new tab in Chrome so that it launches e
         ```shell
         task mklinks
         ```
-        
+
     === "Manual"
 
         ```shell

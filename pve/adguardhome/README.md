@@ -6,11 +6,11 @@ Encrypted using [SOPS][2]
 
 Key location
 
-```
+```text
 ~/.config/sops/age/keys.txt
 ```
 
-Encrypt 
+Encrypt
 
 ```shell
 sops -e AdGuardHome.yaml > AdGuardHome.yaml.enc

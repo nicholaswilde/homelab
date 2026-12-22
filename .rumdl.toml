@@ -1,0 +1,25 @@
+# rumdl configuration file
+# https://github.com/rvben/rumdl
+
+[global]
+respect-gitignore = true
+
+exclude = [".git", "node_modules", "vendor", "target", ".venv", "site"]
+
+# Relaxed rules suited for homelab & CLI documentation
+disable = [
+  "MD013", # Line length
+  "MD033", # Inline HTML
+  "MD041", # First line heading (e.g. skills starting with YAML frontmatter)
+]
+
+[MD024]
+siblings-only = true
+
+[per-file-flavor]
+"docs/**/*.md" = "mkdocs"
+
+[per-file-ignores]
+# Zensical/MkDocs strips :emoji: shortcodes from heading anchor slugs,
+# and Python-Markdown uses 2 spaces after `1.` to align 4-space nested blocks
+"docs/**/*.md" = ["MD030", "MD051"]

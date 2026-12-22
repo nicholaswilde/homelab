@@ -4,12 +4,12 @@ tags:
   - proxmox
   - docker
 ---
+
 # :simple-immich: Immich
 
 Immich photos is an open source alternative to Google Photos.
 
 [Immich Go][1] is a command line utility to assist with importing photos to Immich.
-
 
 ## :hammer_and_wrench: Installation
 
@@ -20,13 +20,13 @@ Immich photos is an open source alternative to Google Photos.
 !!! code "`homelab/docker/immich`"
 
     === "Task"
-    
+
         ```shell
         task up
         ```
 
     === "Docker Compose"
-    
+
         ```shell
         docker compose up
         ```
@@ -66,9 +66,9 @@ Immich photos is an open source alternative to Google Photos.
         ```shell
         task upgrade
         ```
-        
+
     === "Manual"
-    
+
         ```shell
         (
           git pull origin

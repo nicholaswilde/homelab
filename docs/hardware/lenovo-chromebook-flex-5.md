@@ -3,6 +3,7 @@ tags:
   - chromeos
   - hardware
 ---
+
 # :computer: Lenovo ChromeBook Flex 5
 
 This chromebook was inherited and is used when I'm away from my homelab network. I use it the same way as my [ASUS Chromebook][2].

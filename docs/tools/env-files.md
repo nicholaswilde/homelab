@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :pencil: .env Files
 
 [`.env`][2] files are used to store variables and secrets. There are used whenver possible.
@@ -65,7 +66,7 @@ If secrets are kept in the `.env` file, the file is encrypted using [SOPS][1] an
     DEFAULT_VALUE=foo
     source .env
     ```
-    
+
 ## :link: References
 
 - <https://www.dotenv.org/docs/security/env>

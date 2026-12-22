@@ -3,6 +3,7 @@ tags:
   - hardware
   - apple
 ---
+
 # :tv: Apple TV
 
 I have multiple Apple TVs used for streaming.

@@ -4,6 +4,7 @@ tags:
   - proxmox
   - docker
 ---
+
 # ![reactive-resume](https://raw.githubusercontent.com/AmruthPillai/Reactive-Resume/refs/heads/main/apps/artboard/public/favicon.png){ width="32" } Reactive Resume
 
 [Reactive Resume][1] is a one-of-a-kind resume builder that keeps your privacy in mind.
@@ -17,13 +18,13 @@ tags:
 !!! code "`homelab/docker/reactive-resume`"
 
     === "Task"
-    
+
         ```shell
         task up
         ```
 
     === "Docker Compose"
-    
+
         ```shell
         docker compose up
         ```

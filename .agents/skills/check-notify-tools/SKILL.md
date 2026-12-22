@@ -8,6 +8,7 @@ description: Compare GitHub release notifications with locally installed develop
 Compare GitHub release notifications against versions of CLI and developer tools installed locally on the workstation using `relwatch notify`.
 
 ## When to Use
+
 - User asks: "compare tool versions from github notifications and what is locally installed"
 - User asks: "check tool notifications"
 - User asks: "are there any developer tool updates in github notifications?"
@@ -31,6 +32,7 @@ relwatch notify --group local --discover-local --upgrade --yes --mark-read
 ```
 
 ## How It Works
+
 1. Matches GitHub `Release` notifications against local tool targets defined under `[groups.local]` in `.relwatch.toml` (`zensical`, `task`, `shuck`, `uv`, `ripgrep`, `gh`, `tmux`, `lnav`, `lychee`, `sops`, `age`, `fzf`, `yq`, `jq`, `bat`, `fd`).
 2. With `--discover-local`, also auto-discovers any other binary on `$PATH` or in `uv tool list` matching a release notification repository (excluding repos already assigned to `group = "apps"`).
 3. Infers upgrade commands automatically (`uv tool upgrade`, `brew upgrade`, `cargo`, etc.) when `upgrade_cmd` is omitted.

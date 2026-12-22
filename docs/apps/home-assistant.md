@@ -3,6 +3,7 @@ tags:
   - vm
   - proxmox
 ---
+
 # :simple-homeassistant: Home Assistant
 
 My Home Assistant setup is documented at [nicholaswilde.io/home-assistant][1].

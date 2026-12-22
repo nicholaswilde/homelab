@@ -4,6 +4,7 @@ tags:
   - proxmox
   - tool
 ---
+
 # :clipboard: cheat
 
 [`cheat`][1] allows you to create and view interactive cheatsheets on the

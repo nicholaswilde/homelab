@@ -37,6 +37,7 @@ Targets container `116` (`changedetection`, `192.168.1.72`) on `pve04`, pulling 
         - Updates `/opt/browserless` from git, runs `npm update`, installs Playwright deps/browsers (`chromium`,
           `firefox`, `webkit`), builds (`npm run build`, `npm run build:function`), and prunes.
         - Restarts `browserless` and `changedetection` systemd services.
+
     - **Timeout Note:** Browserless `npm update`, Playwright browser downloads, and TypeScript builds can take over
       2 minutes. If a caller times out, check whether `update.sh` is still running before re-invoking:
 

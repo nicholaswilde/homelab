@@ -3,6 +3,7 @@ tags:
   - proxmox
   - lxc
 ---
+
 # :simple-traefikproxy: Traefik
 
 [Traefik][1] is used as my reverse proxy.
@@ -73,17 +74,17 @@ Update `EnvironmentFile` and `ExecStart` to point to your homelab directories.
         ```shell
         curl -Lo /etc/systemd/system/traefik.service https://github.com/nicholaswilde/homelab/raw/refs/heads/main/pve/traefik/traefik.service
         ```
-        
+
     === "Manual"
 
         ```ini hl_lines="6-7"
         --8<-- "traefik/traefik.service"
         ```
-    
+
 !!! code "Enable service"
 
     === "Manual"
-    
+
         ```shell
         (
          systemctl enable traefik.service && \
@@ -113,7 +114,7 @@ Update `EnvironmentFile` and `ExecStart` to point to your homelab directories.
 2. Edit config file.
 
     Update `http.routers.<app_name>.rule` and `services.<app_name>.loadBalancer.servers.url[0]`
-    
+
     ??? abstract "homelab/pve/traefik/conf.d/mcp-server.yaml"
 
         ```yaml hl_lines="8 20"
@@ -135,12 +136,13 @@ Update `EnvironmentFile` and `ExecStart` to point to your homelab directories.
             ```shell
             systemctl restart traefik.service
             ```
+
 4. Test URL in browser.
 
 5. Comment out middleware in config file.
 
     ??? abstract "homelab/pve/traefik/conf.d/mcp-server.yaml"
-    
+
         ```yaml hl_lines="23-52"
         ---
         http:
@@ -240,9 +242,9 @@ Update `EnvironmentFile` and `ExecStart` to point to your homelab directories.
         ```shell
         task logs
         ```
-        
+
     === "Manual"
-    
+
         ```shell
         tail -n10 /var/log/traefik/traefik.log
         ```
@@ -256,9 +258,9 @@ Update `EnvironmentFile` and `ExecStart` to point to your homelab directories.
         ```shell
         task watch
         ```
-        
+
     === "Manual"
-    
+
         ```shell
         tail -f /var/log/traefik/traefik.log
         ```

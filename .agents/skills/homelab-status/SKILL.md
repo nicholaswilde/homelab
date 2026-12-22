@@ -12,7 +12,7 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
 1. **Check Proxmox Status:**
    - Run `pvectl doctor` and `pvectl auth status` to verify API reachability, token sources (`token_id` via `[defaults]`/`PVECTL_TOKEN_ID`/node + env/keyring/`token_cmd`, surfacing exact validation errors), SSH connectivity, and configured `[aliases]`.
    - Run `pvectl [-n <node>] ls --type node` to check status and resource usage across `pve01`, `pve03`, and `pve04` (`-n` filters to a single node; full `pvectl ls` also surfaces configured guest aliases).
-   - Run `pvectl cluster status` to verify `pxe01` quorum and member votes.
+   - Run `pvectl cluster status --all` (or `task pve:cluster`) to verify `pxe01` quorum and standalone `pve04` status (use `-n <node>` without `--all` to pin one cluster/node).
    - Run `pvectl storage --active` to verify storage pool capacity and availability.
    - Run `pvectl ls --status stopped` to spot unexpectedly stopped LXCs/VMs.
    - Run `pvectl tasks --errors --limit 10` to surface recent failed node tasks (use `pvectl tasks <status|log|stop> <upid>` to inspect or cancel failed/stuck tasks).
@@ -21,6 +21,7 @@ Provide a "bird's eye view" of the lab, checking Proxmox node health, listing ac
      - `pvectl [-n <node>] node disks ls` (`task pve:disks`)
      - `pvectl [-n <node>] node services ls` (`task pve:services`)
      - `pvectl cluster resources --all` (aggregates `pxe01` cluster and standalone `pve04`; use `-n <node>` without `--all` to pin one cluster/node)
+     - `pvectl firewall rules ls --all` (or `pvectl firewall options get --all`) to inspect cluster-wide firewall policy across `pxe01` and standalone `pve04`
 
 2. **Check Docker Container Status:**
    - Identify all directories in `docker/` that contain a `compose.yaml` file.

@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :pencil2: typos
 
 [typos][1] is a fast, low-dependency spellchecker written in Rust. It checks source code and markdown documents for typos and spelling errors.

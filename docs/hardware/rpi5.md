@@ -4,6 +4,7 @@ tags:
   - proxmox
   - arm64
 ---
+
 # :simple-raspberrypi: Raspberry Pi 5 16GB
 
 My [Raspberry Pi 5 16GB][3] is being used as another `arm64` Proxmox server.
@@ -13,7 +14,7 @@ My [Raspberry Pi 5 16GB][3] is being used as another `arm64` Proxmox server.
 !!! example ""
 
     OS: [`Rasbperry Pi OS Lite (64-bit)`][2]
-    
+
     RAM: `16GB`
 
     HAT1: [`Raspberry Pi Active Cooler`][14]
@@ -38,23 +39,23 @@ My [Raspberry Pi 5 16GB][3] is being used as another `arm64` Proxmox server.
 !!! abstract "/boot/firmware/config.txt"
 
     === "Automatic Gen 3.0"
-    
+
         ```shell
         echo "dtparam=pciex1_gen=3" | sudo tee -a config.txt
         ```
 
     === "Automatic Gen 2.0"
-    
+
         ```shell
         echo "dtparam=pciex1" | sudo tee -a config.txt
         ```
-  
+
     === "Manual Gen 3.0"
 
         ```shell
         dtparam=pciex1_gen=3
         ```
-        
+
     === "Manual Gen 2.0"
 
         ```shell
@@ -72,7 +73,7 @@ My [Raspberry Pi 5 16GB][3] is being used as another `arm64` Proxmox server.
         ```
 
     === "sudo"
-    
+
         ```shell
         sudo rpi-eeprom-config --edit
         ```
@@ -94,13 +95,13 @@ If `apt` is slow, it might be due to the pi reducing the power input.
 !!! code ""
 
     === "root"
-    
+
         ```shell
         rpi-eeprom-config --edit
         ```
-        
+
     === "sudo"
-    
+
         ```shell
         sudo rpi-eeprom-config --edit
         ```
@@ -148,12 +149,12 @@ See [Raspberry Pi OS setup](../os/rpios.md).
 
     Proxmox-Port has now been replaced by [PXVIRT][14]! The information below may be out of date!
 
-##### :octicons-repo-24: Add the PXVIRT repository
+#### :octicons-repo-24: Add the PXVIRT repository
 
 !!! abstract "/etc/apt/sources.list.d/pxvirt.sources"
 
     === "Automatic"
-    
+
         ```shell
         echo "Types: deb
         URIs: https://download.lierfang.com/pxcloud/pxvirt
@@ -204,9 +205,9 @@ If you don't know what to enter here, choose local only and leave the system nam
         ```shell
         sudo sed -i 's/^#?\s*PermitRootLogin\s+.*/PermitRootLogin yes/' /etc/ssh/sshd_config
         ```
-        
+
     === "Manual "
-    
+
         ```ini
         PermitRootLogin yes
         ```
@@ -368,8 +369,8 @@ To test the network speed, use `iperf3`.
 
 ## :link: References
 
-  - <https://a.co/d/etvDazc>
-  - <https://docs.pxvirt.lierfang.com/en/README.html>
+- <https://a.co/d/etvDazc>
+- <https://docs.pxvirt.lierfang.com/en/README.html>
 
 [1]: <https://packages.debian.org/buster/dphys-swapfile>
 [2]: <https://www.raspberrypi.com/software/>

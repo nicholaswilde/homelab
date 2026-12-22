@@ -2,6 +2,7 @@
 tags:
   - tool
 ---
+
 # :fontawesome-solid-hard-drive: Autofs
 
 [Autofs][1] is used to automatically connect to my NFS storage on my
@@ -12,12 +13,12 @@ containers/VMs so that they can share storage.
 !!! code ""
 
     === "root"
-    
+
         ```shell
         apt install autofs -y
         ```
     === "sudo"
-    
+
         ```shell
         sudo apt install autofs -y
         ```
@@ -27,7 +28,7 @@ containers/VMs so that they can share storage.
 !!! code ""
 
     === "root"
-    
+
         ```shell
         (
           apt install -y autofs && \
@@ -39,7 +40,7 @@ containers/VMs so that they can share storage.
         ```
 
     === "sudo"
-    
+
         ```shell
         (
           sudo apt install -y autofs && \

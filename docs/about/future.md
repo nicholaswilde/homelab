@@ -2,6 +2,7 @@
 tags:
   - about
 ---
+
 # :rocket: Future
 
 Ramblings and stream of conscienceness on the future of my homelab.

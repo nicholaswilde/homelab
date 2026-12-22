@@ -8,6 +8,7 @@ description: Verify and restore OpenMediaVault (OMV) external USB hard drive con
 Runbook and automated workflow for checking and recovering OpenMediaVault external USB hard drives and NFS services after host reboots, power cuts, or storage disconnects.
 
 ## When to Use
+
 - User states power went out or host rebooted and external hard drive needs checking.
 - User asks: "is my hard drive plugged into OMV?"
 - User asks: "is NFS running on OMV?"
@@ -15,6 +16,7 @@ Runbook and automated workflow for checking and recovering OpenMediaVault extern
 - Storage client (Proxmox backup, media server) reports NFS connection or mount timeouts.
 
 ## Quick CLI Automation
+
 Always run with `rtk` and `uv`:
 
 ```bash
@@ -29,6 +31,7 @@ rtk uv run python scripts/omv_nfs.py --fix
 ```
 
 ## Architecture & Infrastructure Details
+
 - **Proxmox Node**: `pve01` (192.168.1.128)
 - **Guest VM**: ID `100` (`omv`, 192.168.1.203, user: `root`)
 - **USB Hard Drive**: Seagate Backup+ Desk 5TB (`0bc2:ab31`)
@@ -41,23 +44,33 @@ rtk uv run python scripts/omv_nfs.py --fix
 - **NFS Service**: `nfs-server.service` (listening on port `2049`)
 
 ## Manual Recovery Steps (if needed without script)
+
 1. Ensure OMV VM is running and ready (if stopped after a power outage):
+
    ```bash
    pvectl -n pve01 vm start 100 && pvectl -n pve01 vm wait 100 --ip --ready
    ```
+
 2. Verify USB visibility on Proxmox host (API-backed, no SSH required):
+
    ```bash
    pvectl node usb pve01
    ```
-3. If attached to host but missing in VM, attach USB passthrough (detach via `pvectl -n pve01 vm usb rm 100 usb0`):
+
+3. If attached to host but missing in VM, attach USB passthrough (detach via `pvectl -n pve01 vm usb rm 100 usb0 --force`):
+
    ```bash
    pvectl -n pve01 vm usb add 100 usb0 --host 0bc2:ab31
    ```
+
 4. Inside OMV guest, remount filesystems:
+
    ```bash
    pvectl -n pve01 exec --type vm 100 -- mount -a
    ```
+
 5. Start NFS server and verify exports:
+
    ```bash
    pvectl -n pve01 exec --type vm 100 -- bash -c 'systemctl start nfs-server && exportfs -v'
    pvectl -n pve01 -t 30 vm wait 100 --port 2049

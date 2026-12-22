@@ -2,6 +2,7 @@
 tags:
   - tools
 ---
+
 # :robot: Antigravity CLI
 
 [Antigravity CLI][1] is used as an AI agent that can be used directly in a
@@ -16,9 +17,9 @@ servers.
 ## :hammer_and_wrench: Installation
 
 !!! example ""
-    
+
     :material-information-outline: Config path: `~/.antigravity/`
-    
+
 !!! code ""
 
     ```shell
@@ -38,13 +39,13 @@ servers.
 !!! code ""
 
     === ".env"
-  
+
         ```ini
         export ANTIGRAVITY_API_KEY="YOUR_API_KEY"
         ```
 
     === "Manual"
-    
+
         ```shell
         export ANTIGRAVITY_API_KEY="YOUR_API_KEY"
         ```
@@ -58,7 +59,7 @@ Syntax files are used to customize the iutput from Antigravity.
     ```markdown
     --8<-- "AGENTS.md"
     ```
-    
+
 [AGENTS.md files][3] can also be used to enable the use of other AI agents.
 
 Enable `antigravity-cli` to use `AGENTS.md` files.

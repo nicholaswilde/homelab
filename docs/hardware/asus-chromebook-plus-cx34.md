@@ -3,6 +3,7 @@ tags:
   - hardware
   - chromeos
 ---
+
 # :computer: ASUS Chromebook Plus CX34
 
 This Chromebook is my daily driver that I use to do most of my homelabbing. It's portable and fairly powerful. Mostly,
@@ -19,7 +20,7 @@ it's used to remote into my other machines or browse the web or compose document
     CPU: `Intel i3`
 
     RAM: `32GB`
-    
+
     Drive: `256GB`
 
 ## :frame_with_picture: Background

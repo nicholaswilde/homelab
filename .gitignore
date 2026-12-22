@@ -60,6 +60,7 @@ __pycache__/
 **/rpc.secret
 .rtk/*
 !.rtk/filters.toml
+.rumdl_cache/
 scan.db
 **/secret.txt
 **/secure-shell-preferences-backup.json

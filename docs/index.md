@@ -1,4 +1,5 @@
 ---
+
 # :house_with_garden: Homelab :test_tube:
 
 [![task](https://img.shields.io/badge/Task-Enabled-brightgreen?style=for-the-badge&logo=task&logoColor=white)](https://taskfile.dev/#/)
@@ -19,7 +20,7 @@ My current setup consists of my NUC and AMD64 desktop computer running Proxmox. 
 !!! note
 
     The commands assume that this repo is cloned into a directory `/root/git/nicholaswilde/homelab`.
-    
+
 !!! note
 
     I tend to use [tteck's][2] [ProxmoxVE Helper Scripts][3] and [Proxmox arm64 Install Scripts][4] to create LXCs and not run in Docker containers to reduce resources.

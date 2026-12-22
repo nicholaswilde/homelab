@@ -2,6 +2,7 @@
 tags:
   - tool
 ---
+
 # :simple-microeditor: micro
 
 [micro][1] is my editor of choice due to its modernity.
@@ -11,7 +12,7 @@ tags:
 !!! code ""
 
     === "apt"
-    
+
         ```shell
         apt install micro
         ```

@@ -3,6 +3,7 @@ tags:
   - reference
   - linux
 ---
+
 # :scroll: Cheatsheet
 
 A collection of useful commands and tips.
@@ -76,6 +77,6 @@ sudo dmidecode -s bios-version
 
 ## :link: References
 
-- [AskUbuntu: BIOS Update](https://askubuntu.com/a/1094838)
-- [SuperUser: Boot device](https://superuser.com/a/1602237/352242)
-- [Zedt: Reset USB](https://zedt.eu/tech/linux/restarting-usb-subsystem-centos/)
+* [AskUbuntu: BIOS Update](https://askubuntu.com/a/1094838)
+* [SuperUser: Boot device](https://superuser.com/a/1602237/352242)
+* [Zedt: Reset USB](https://zedt.eu/tech/linux/restarting-usb-subsystem-centos/)

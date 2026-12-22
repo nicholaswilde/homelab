@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # ![ventoy](https://a.fsdn.com/allura/p/ventoy/icon?83b3cf3559dee8e8a1302821225c2e6076b1e2fded2a1ddc8c229a99eb9efd5a?&w=90){ width="32" } Ventoy
 
 [Ventoy][1] is used as an app to serve multipe ISOs on a bootable USB drive.
@@ -21,7 +22,7 @@ The way that it works is that an NFS share and USB drive are mounted using autof
 
     :material-console-network: Default Port: `24680`
 
-    :material-information-outline: Configuration path: `/opt/ventoy`    
+    :material-information-outline: Configuration path: `/opt/ventoy`
 
     :material-file-key: .env: `true`
 
@@ -50,12 +51,12 @@ The way that it works is that an NFS share and USB drive are mounted using autof
 !!! abstract ".env"
 
     === "Template"
-	
+
 	      ```shell
 	      cp .env.tmpl .env
 	      nano .env
 	      ```
- 
+
     === "Manual"
 
 	      ```dotenv
@@ -79,17 +80,17 @@ The way that it works is that an NFS share and USB drive are mounted using autof
         ```shell
         curl -Lo /etc/systemd/system/ventoy.service https://github.com/nicholaswilde/homelab/raw/refs/heads/main/pve/ventoy/ventoy.service
         ```
-        
+
     === "Manual"
 
         ```ini
         --8<-- "ventoy/ventoy.service"
         ```
-    
+
 !!! code "Enable service"
 
     === "Manual"
-    
+
         ```shell
         (
          systemctl enable ventoy.service && \
@@ -103,11 +104,11 @@ The way that it works is that an NFS share and USB drive are mounted using autof
 !!! code "2 A.M. nightly"
 
     === "Automatic"
-    
+
         ```shell
         (crontab -l 2>/dev/null; echo "0 2 * * * find /mnt/storage/downloads -type f -name \"*.iso\" -exec cp -u {} /mnt/usb \;  >/dev/null 2>&1") | crontab -
         ```
-	    
+
     === "Manual"
 
         ```shell
@@ -133,7 +134,7 @@ The app may be installed and updated on the USB drive via the web app.
 !!! code "Start web server"
 
     === "Task"
-    
+
         ```shell
         task serve
         ```
@@ -154,7 +155,7 @@ The app may be installed and updated on the USB drive via the web app.
         ```shell
         task sync
         ```
-    
+
     === "Manual"
 
         ```shell

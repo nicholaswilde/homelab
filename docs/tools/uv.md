@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :zap: uv
 
 [uv][1] is an extremely fast, unified Python package and project manager written in Rust. It serves as a drop-in replacement for `pip`, `pip-tools`, `pipx`, `poetry`, `pyenv`, `virtualenv`, and more.

@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # ![beszel](https://github.com/henrygd/beszel/raw/refs/heads/main/beszel/site/public/static/favicon.svg){ width="24" } Beszel
 
 [Beszel][1] is used as a monitoring tool for my homelab.
@@ -45,7 +46,6 @@ Make symlinks to repo.
 
 1. [mailrise][2] via `smtp`.
 
-
 ## :pencil: Usage
 
 WIP
@@ -59,9 +59,9 @@ WIP
         ```shell
         task update
         ```
-    
+
     === "Manual"
-    
+
         ```shell
         ./beszel update
         ```

@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-vaultwarden: Vaultwarden
 
 ## :hammer_and_wrench: Installation
@@ -28,7 +29,7 @@ tags:
 !!! code "bw cli"
 
     === "Installer"
-    
+
         ```shell
         (
           curl -s https://installer.l.nicholaswilde.io/bitwarden/clients! | bash

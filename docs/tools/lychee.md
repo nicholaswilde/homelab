@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :link: lychee
 
 [lychee][1] is a fast, asynchronous link checker written in Rust. It finds broken hyperlinks in Markdown, HTML, and other text files.

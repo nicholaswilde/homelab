@@ -3,6 +3,7 @@ tags:
   - vm
   - proxmox
 ---
+
 # :simple-openmediavault: OpenMediaVault
 
 [OpenMediaVault][3] is my NAS that serves both NFS and SAMBA shares to my network. It runs on VM on the system that is directly connected to my external hard drive.
@@ -29,7 +30,7 @@ tags:
 !!! example "General"
 
     Name: `omv`
-    
+
     Start at boot: :white_check_mark:
 
 !!! example "OS"
@@ -56,7 +57,7 @@ tags:
     lsblk
     ```
 
-### Install omv into VM.
+### Install omv into VM
 
 ## :fontawesome-solid-universal-access: Default Access
 
@@ -221,11 +222,10 @@ WIP
         ```
 
     === "Manual"
-    
+
         ```shell
         omv-upgrade
         ```
-
 
 ## :simple-task: Task List
 
@@ -237,7 +237,7 @@ WIP
 
 ## :link: References
 
-- https://www.youtube.com/watch?v=Bce7VT3kJ4g
+- <https://www.youtube.com/watch?v=Bce7VT3kJ4g>
 
 [1]: <https://www.reddit.com/r/OpenMediaVault/s/vgdGfywcij>
 [2]: <https://www.openmediavault.org/?page_id=77>

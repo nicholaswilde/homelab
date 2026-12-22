@@ -3,6 +3,7 @@ tags:
   - rpi
   - bare-metal
 ---
+
 # :simple-raspberrypi: Raspberry Pi 2
 
 My old [Raspberry Pi 2][3] is used as a backup [AdGuard Home][1] instance so that I still have DNS

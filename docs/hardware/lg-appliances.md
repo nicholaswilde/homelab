@@ -4,6 +4,7 @@ tags:
   - lg
   - iot
 ---
+
 # :washing_machine: LG Smart Appliances
 
 My LG Washer and Dryer are connected to the network for status monitoring.

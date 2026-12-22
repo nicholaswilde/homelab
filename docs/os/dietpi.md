@@ -4,6 +4,7 @@ tags:
   - raspberry-pi
   - linux
 ---
+
 # :simple-raspberrypi: DietPi
 
 [DietPi][1] is used on my [Raspberry Pi 1](../../hardware/rpi1.md) and [Raspberry Pi Zero W](../../hardware/rpi0.md)
@@ -11,6 +12,7 @@ tags:
 ## :hammer_and_wrench: Installation
 
 1. Download the image from [DietPi website][2].
+
 2. Identify the SD card device using `lsblk`.
 
     ```shell

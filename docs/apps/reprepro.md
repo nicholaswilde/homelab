@@ -4,6 +4,7 @@ tags:
   - proxmox
   - debian
 ---
+
 # :package: reprepro
 
 [reprepro][1] is used as a local repository for deb packages.
@@ -53,7 +54,7 @@ Signed-By: /etc/apt/keyrings/reprepro.gpg
 !!! abstract "/etc/apache2/conf-availabe/repos.conf"
 
     === "Automated"
-    
+
         ```shell
         cat <<EOF > /etc/apache2/conf-availabe/repos.conf 
         --8<-- "reprepro/apache2/conf-available/repos.conf"
@@ -67,7 +68,7 @@ Signed-By: /etc/apt/keyrings/reprepro.gpg
         ```
 
     === "Manual"
-    
+
         ```xml
         --8<-- "reprepro/apache2/conf-available/repos.conf"
         ```
@@ -87,7 +88,7 @@ Signed-By: /etc/apt/keyrings/reprepro.gpg
 ### :package: Repository
 
 !!! code "Make directories"
-    
+
     ```shell
     (
       [ -d /srv/reprepro/debian/conf ] || mkdir -p /srv/reprepro/debian/conf
@@ -125,7 +126,7 @@ Signed-By: /etc/apt/keyrings/reprepro.gpg
     ```shell
     gpg --export-options export-minimal -a --export 089C9FAF | sudo tee /srv/reprepro/public.gpg.key
     ```
-    
+
 !!! abstract "/srv/reprepo/&lt;dist&gt;/conf/distributions"
 
     === "Automated"
@@ -153,7 +154,7 @@ Signed-By: /etc/apt/keyrings/reprepro.gpg
           ln -s /root/git/nicholaswilde/homelab/pve/reprepro/raspi/conf/distributions /srv/reprepro/raspi/conf/distributions
         )
         ```
-        
+
     === "Download"
 
         ```shell
@@ -242,7 +243,7 @@ Signed-By: /etc/apt/keyrings/reprepro.gpg
         ```shell
         task symlinks
         ```
-        
+
     === "Download"
 
         ```shell
@@ -281,7 +282,7 @@ Signed-By: /etc/apt/keyrings/reprepro.gpg
         ```
 
     === "Manual"
-    
+
         ```shell
         (
           sudo touch /srv/reprepro/debian/conf/override.bookworm
@@ -372,13 +373,13 @@ To add a new release codename to reprepro:
 !!! code "Download gpg key"
 
     === "root"
-    
+
         ```shell
         curl -fsSL http://deb.l.nicholaswilde.io/public.gpg.key | gpg --dearmor -o /etc/apt/keyrings/reprepro.gpg
         ```
 
     === "sudo"
-    
+
         ```shell
         curl -fsSL http://deb.l.nicholaswilde.io/public.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/reprepro.gpg
         ```
@@ -390,7 +391,7 @@ Add repo and install.
     === "Automatic"
 
         === "root"
-        
+
             ```shell
             (
               source /etc/os-release && \
@@ -404,7 +405,7 @@ Add repo and install.
             )
             ```
         === "sudo"
-        
+
             ```shell
             (
               source /etc/os-release && \
@@ -480,7 +481,7 @@ Add repo and install.
             apt install sops
             ```
 
-### :left_right_arrow: Copy all package from one codename to another from `noble` to `questing`.
+### :left_right_arrow: Copy all package from one codename to another from `noble` to `questing`
 
 !!! code ""
 
@@ -515,7 +516,7 @@ Some scripts are provided to help with common tasks.
 
 ### :package: Update Reprepro
 
-The script `update-reprepro.sh` is used to compare the latest released versions of the apps specified with the 
+The script `update-reprepro.sh` is used to compare the latest released versions of the apps specified with the
 `SYNC_APPS_GITHUB_REPOS` and `PACKAGE_APPS` variables in the `.env` file to the local versions.
 
 If out of date, the compressed archives specified in the `PACKAGE_APPS` variable are downloaded, packaged into deb files,
@@ -544,9 +545,9 @@ and added to reprepro and deb files located in the `SYNC_APPS_GITHUB_REPOS` vari
         ```shell
         task update-reprepro
         ```
-        
+
     === "Manual"
-    
+
         ```shell
         sudo ./update-reprepro.sh
         ```
@@ -568,9 +569,9 @@ and an `armhf` version is not part of the release package.
 
 There are three ways to build the Neovim package for different architectures:
 
-  1. **Docker**: Use `@pve/reprepro/docker/**` on the localhost to build for multiple platforms.
-  2. **Ansible**: Use `@pve/reprepro/ansible/**` if you have physical machines with different architectures.
-  3. **Manual Script**: Log into each machine with a different architecture and run the `@pve/reprepro/package-neovim.sh` script.
+1. **Docker**: Use `@pve/reprepro/docker/**` on the localhost to build for multiple platforms.
+2. **Ansible**: Use `@pve/reprepro/ansible/**` if you have physical machines with different architectures.
+3. **Manual Script**: Log into each machine with a different architecture and run the `@pve/reprepro/package-neovim.sh` script.
 
 !!! tip
 
@@ -585,9 +586,9 @@ There are three ways to build the Neovim package for different architectures:
         ```shell
         task package-neovim
         ```
-        
+
     === "Manual"
-    
+
         ```shell
         sudo ./package-neovim.sh
         ```
@@ -619,9 +620,9 @@ manually build and package the `armhf` version and add it to reprepro.
         ```shell
         task package-sops
         ```
-        
+
     === "Manual"
-    
+
         ```shell
         sudo ./package-sops.sh
         ```
@@ -649,6 +650,7 @@ The `REMOTE_IP`, `REMOTE_USER`, and `REMOTE_PATH` variables in the `.env` file a
 To simplify remote management of the reprepro host directly from your local development workstation, we support remote task runners and a preconfigured SSH host alias.
 
 #### SSH Host Configuration
+
 To enable clean, passwordless, and non-interactive connections, add the following host profile to your local `~/.ssh/config` file:
 
 ```text
@@ -663,22 +665,31 @@ Host reprepro
 This configuration maps the root SSH user and automatically handles strict host verification bypass.
 
 #### Remote Task Commands
+
 The local `Taskfile.yml` includes dedicated tasks to orchestrate repository operations remotely on the reprepro server:
 
-*   **List Remote Packages**:
+-   **List Remote Packages**:
+
     ```bash
     task remote:list
     ```
+
     Recursively queries and prints all packages currently registered under all Debian, Ubuntu, and Raspi distributions on the remote server.
-*   **Trigger Remote Sync**:
+
+-   **Trigger Remote Sync**:
+
     ```bash
     task remote:sync
     ```
+
     Triggers the master synchronization script (`update-reprepro-service.sh`) remotely to fetch latest versions from upstream and update the reprepro repository.
-*   **Import Remote ARMv6 Packages**:
+
+-   **Import Remote ARMv6 Packages**:
+
     ```bash
     task remote:add-raspi
     ```
+
     Triggers the `add-raspi-debs.sh` script remotely on the server to scan `/root` and register any newly compiled ARMv6 packages into the `raspi` distribution.
 
 ### :bell: Script Notifications
@@ -736,17 +747,17 @@ A cronjob can be setup to run every night to check the released versions.
 !!! code "2 A.M. nightly"
 
     === "Automatic"
-    
+
         ```shell
         (crontab -l 2>/dev/null; echo "0 2 * * * /root/git/nicholaswilde/homelab/pve/reprepro/update-reprepro.sh") | crontab -
         ```
-        
+
     === "Manual"
 
         ```shell
         crontab -e
         ```
-        
+
         ```ini
         0 2 * * * /root/git/nicholaswilde/homelab/pve/reprepro/update-reprepro.sh
         ```
@@ -790,7 +801,7 @@ reprepro -b /srv/reprepro/raspi deleteunreferenced
     ```yaml
     --8<-- "traefik/conf.d/reprepro.yaml"
     ```
-        
+
 ## :simple-task: Task List
 
 !!! example ""
@@ -801,8 +812,8 @@ reprepro -b /srv/reprepro/raspi deleteunreferenced
 
 ## :link: References
 
-  - <https://santi-bassett.blogspot.com/2014/07/setting-up-apt-repository-with-reprepro.html?m=1>
-  - <https://wiki.debian.org/DebianRepository/SetupWithReprepro>
-  - <https://wikitech.wikimedia.org/wiki/Reprepro>
-  
+- <https://santi-bassett.blogspot.com/2014/07/setting-up-apt-repository-with-reprepro.html?m=1>
+- <https://wiki.debian.org/DebianRepository/SetupWithReprepro>
+- <https://wikitech.wikimedia.org/wiki/Reprepro>
+
 [1]: <https://santi-bassett.blogspot.com/2014/07/setting-up-apt-repository-with-reprepro.html?m=1>

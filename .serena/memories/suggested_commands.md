@@ -16,7 +16,7 @@
 - `task omv:fix`: Remediate OpenMediaVault external drive mounts and restart NFS.
 - `task pve:wake`: Check Proxmox node (pve03) reachability and wake via WOL if offline.
 - `task pve:status`: List Proxmox node statuses via `pvectl` (supports `-- -n <node>`).
-- `task pve:cluster`: Show Proxmox cluster quorum and member status (supports `-- -n <node>` for standalone `pve04`).
+- `task pve:cluster`: Show Proxmox cluster quorum and member status across all clusters and standalone nodes via `pvectl --all` (optional `NODE=<node>` to pin one).
 - `task pve:storage`: Inspect active Proxmox storage pools and capacity.
 - `task pve:tasks`: List recent failed Proxmox node tasks.
 - `task pve:templates`: List available LXC OS templates across nodes.
@@ -48,7 +48,7 @@
 ## Proxmox Node Wake & Health Check (WOL)
 - Wake/verify node: `pvectl wake pve03 --wait` (or `task pve:wake`).
 - Check status only: `pvectl wake pve03 --check-only`.
-- Verify cluster quorum: `pvectl cluster status` (or `task pve:cluster`).
+- Verify cluster quorum: `pvectl cluster status --all` (or `task pve:cluster`).
 - Wait for guest readiness: `pvectl -n <node> ct wait <target> --ip --ready [--port <N>]` (or `vm wait`; `--status stopped` waits for shutdown; `-n <node> exec|push|pull --type lxc|vm <vmid>`, `-n <node> ip --type lxc <vmid>`, and `-n <node> ct|vm|snap <op> <vmid>` skip guest discovery).
 - Skill: `.agents/skills/pve-wake/SKILL.md`.
 

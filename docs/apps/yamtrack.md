@@ -4,6 +4,7 @@ tags:
   - vm
   - proxmox
 ---
+
 # :simple-yamtrack: Yamtrack
 
 ## :hammer_and_wrench: Installation
@@ -11,7 +12,6 @@ tags:
 !!! example ""
 
     :material-console-network: Default Port: `80`
-
 
 !!! code ""
 

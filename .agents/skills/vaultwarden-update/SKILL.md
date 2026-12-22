@@ -35,6 +35,7 @@ Targets container `112` (`vaultwarden`) on `pve03`, pulling latest repository ch
         - Backs up `/opt/vaultwarden/bin/vaultwarden` to `.bak` and replaces it with the newly built binary.
         - Updates `/opt/vaultwarden/web-vault` from `dani-garcia/bw_web_builds` when newer.
         - Starts `vaultwarden` and verifies `https://localhost:8000/alive` (or HTTP), rolling back to `.bak` on failure.
+
     - **Timeout Note:** `cargo build` from source takes several minutes. If a caller times out, check whether `cargo`
       or `update.sh` is still running before re-invoking:
 

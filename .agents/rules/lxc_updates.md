@@ -3,10 +3,13 @@
 When asked to update applications deployed on Proxmox LXC containers:
 
 - **Do NOT manually probe or SSH into containers** to search for paths, package managers, or versions.
+
 - **Always run the generic updater directly** with `rtk`:
+
   ```bash
   rtk uv run python scripts/lxc_update.py <app_name> [-v <version>]
   ```
+
 - **Known Apps:**
   - `drawio`: `rtk uv run python scripts/lxc_update.py drawio [-v <version>]` (Node: `pve04`, VMID: `136`).
   - `localsend`: `rtk uv run python scripts/lxc_update.py localsend` (Node: `pve04`, VMID: `103`).
@@ -29,11 +32,15 @@ When asked to update applications deployed on Proxmox LXC containers:
   - `solidcraft`: `rtk uv run python scripts/lxc_update.py solidcraft --node pve03 [-v <version>]` (Node: `pve03`, VMID: `138`, IP: `192.168.1.123`).
   - `installer`: `rtk uv run python scripts/lxc_update.py installer --node pve04` (Node: `pve04`, VMID: `107`).
   - `cyberkeygen`: `rtk uv run python scripts/lxc_update.py cyberkeygen --node pve04 [-v <version>]` (Node: `pve04`, VMID: `132`, IP: `192.168.1.202`).
+
 - The script automatically handles node discovery, git pulling on the container, executing container-native `update.sh`, and restarting the service.
+
 - For version checks without updating, use `task check:outdated` or `relwatch check --group apps --outdated-only --output plain` (single app: `relwatch check <app> --output plain`), configured in `.relwatch.toml`.
 
 ## Unsaved Web App Protocol
+
 When asked to update a web app not yet saved:
+
 1. Ensure the app has an operational `update.sh` inside `lxc/<app>/` (or `pve/<app>/`), register its target in `.relwatch.toml`, and verify via `rtk uv run python scripts/lxc_update.py <app_name>`.
 2. Persist knowledge across the **3 Layers** immediately:
    - **Layer 1 (Rules):** Add app to Known Apps in [AGENTS.md](file:///home/nicholas/git/nicholaswilde/homelab/AGENTS.md) and [.agents/rules/lxc_updates.md](file:///home/nicholas/git/nicholaswilde/homelab/.agents/rules/lxc_updates.md).
@@ -41,7 +48,9 @@ When asked to update a web app not yet saved:
    - **Layer 3 (RTK Filters):** Ensure any verbose build noise patterns are filtered in [.rtk/filters.toml](file:///home/nicholas/git/nicholaswilde/homelab/.rtk/filters.toml).
 
 ## Webhook & Auto-Update Provisioning
+
 When setting up automated updates triggered by upstream releases:
+
 - Run `rtk uv run python scripts/lxc_webhook.py scaffold <app>` to generate `hooks.json`, `<app>-webhook.service`, and `wh:*` tasks.
 - Run `rtk uv run python scripts/lxc_webhook.py deploy <app>` to configure and start the webhook listener inside the LXC container.
 - Run `rtk uv run python scripts/lxc_webhook.py cd-watch <app> --repo <owner/repo>` to connect ChangeDetection.io on `pve04`.

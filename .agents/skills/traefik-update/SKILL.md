@@ -8,6 +8,7 @@ description: Update the Traefik edge router by syncing configuration changes via
 Update the `traefik` edge router by syncing configuration changes and restarting the service.
 
 ## Description
+
 Syncs the `traefik` configuration via `pvectl` and restarts the service to apply changes.
 
 ## Protocol

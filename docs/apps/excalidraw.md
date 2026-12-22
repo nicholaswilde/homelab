@@ -4,6 +4,7 @@ tags:
   - proxmox
   - docker
 ---
+
 # :simple-excalidraw: Excalidraw
 
 [Excalidraw][1] is used as a whiteboard to sketch ideas.
@@ -17,13 +18,13 @@ tags:
 !!! code "`homelab/docker/excalidraw`"
 
     === "Task"
-    
+
         ```shell
         task up
         ```
 
     === "Docker Compose"
-    
+
         ```shell
         docker compose up
         ```

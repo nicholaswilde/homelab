@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # ![Pocket ID](https://github.com/pocket-id.png){ width="32" } Pocket ID
 
 [Pocket ID][1] is a self-hosted authentication service designed to provide OIDC (OpenID Connect) authentication for various applications and services.
@@ -31,11 +32,13 @@ tags:
 ### Gitea OIDC Configuration
 
 #### 1. Pocket ID Setup
+
 1. **Create Client:** Create a new OIDC client named **Gitea**.
 2. **Callback URL:** Set to `https://<Gitea Host>/user/oauth2/PocketID/callback`.
 3. **Credentials:** Copy the **Client ID**, **Client Secret**, and **OIDC Discovery URL**.
 
 #### 2. Gitea Setup
+
 1. **Admin Login:** Log in to Gitea as an administrator.
 2. Go to **Site Administration** → **Identity & Access** → **Authentication Sources**.
 3. Click **Add Authentication Source**.
@@ -53,6 +56,7 @@ tags:
 ### Immich OIDC Configuration
 
 #### 1. Pocket ID Setup
+
 1. **Create Client:** Create a new OIDC client (e.g., named `immich`).
 2. **Callback URLs:** Add the following three URLs:
     * `https://<IMMICH-DOMAIN>/auth/login`
@@ -61,6 +65,7 @@ tags:
 3. **Credentials:** Copy the **Client ID**, **Client Secret**, and **OIDC Discovery URL**.
 
 #### 2. Immich Setup
+
 1. In Immich, go to **Administration** > **Settings** > **Authentication Settings** > **OAuth**.
 2. Enable **Login with OAuth**.
 3. Configure Fields:
@@ -72,7 +77,7 @@ tags:
 
 ## :link: References
 
-- <https://pocket-id.org/>
-- <https://pocket-id.org/docs/client-examples>
+* <https://pocket-id.org/>
+* <https://pocket-id.org/docs/client-examples>
 
 [1]: <https://pocket-id.org/>

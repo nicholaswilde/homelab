@@ -4,6 +4,7 @@ tags:
   - zigbee
   - iot
 ---
+
 # :potted_plant: Third Reality Moisture Sensor
 
 The [Third Reality Soil Moisture Sensor (3RSM0147Z)][1] is a Zigbee-based smart
@@ -49,18 +50,18 @@ If the sensor readings seem inaccurate, follow these steps to recalibrate.
 ### Steps
 
 1. **Enter Calibration Mode**:
-   * Dry the sensor and unscrew the cap.
-   * Press the **reset button three times**.
-   * The blue LED should turn on for three seconds to indicate it has entered
-     calibration mode.
+    * Dry the sensor and unscrew the cap.
+    * Press the **reset button three times**.
+    * The blue LED should turn on for three seconds to indicate it has entered
+      calibration mode.
 2. **Air Calibration**: Leave the probe in the air for **15 seconds**. Do not
    touch the sensing area during this time.
 3. **Water Calibration**:
-   * Screw the cap back on securely.
-   * Place the sensor vertically in a cup of tap water.
-   * Adjust the water level so it precisely reaches the **marking line** on
-     the probe.
-   * Hold the sensor in the water for **15 seconds**.
+    * Screw the cap back on securely.
+    * Place the sensor vertically in a cup of tap water.
+    * Adjust the water level so it precisely reaches the **marking line** on
+      the probe.
+    * Hold the sensor in the water for **15 seconds**.
 4. **Completion**: The sensor will automatically record the calibration data
    and exit calibration mode.
 

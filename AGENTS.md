@@ -7,6 +7,7 @@ This file serves as the primary entry point for AI agents interacting with this 
 Homelab is a centralized, automated repository managing home infrastructure across Proxmox VE, LXC containers, and Docker applications.
 
 ### Directory Layout
+
 - `docker/`: Docker applications with `compose.yaml`, `.env.tmpl`, and `Taskfile.yml`.
 - `lxc/`: Proxmox LXC system container configurations, update scripts, and service definitions.
 - `pve/`: Proxmox VE node configurations (AdGuard Home, Traefik, Reprepro).
@@ -15,6 +16,7 @@ Homelab is a centralized, automated repository managing home infrastructure acro
 - `vm/`: Virtual machine definitions.
 
 ### Infrastructure & Engineering Standards
+
 - **Proxmox LXC Defaults:** Unprivileged (`--unprivileged 0`), Debian Trixie template, DHCP with SLAAC IPv6, nesting enabled (`--features nesting=1`), root SSH key access.
 - **Docker Conventions:** Explicit pinned versions (no floating `latest`), `.env.tmpl` templates with SOPS-encrypted `.env.enc`, non-root execution where possible.
 - **Scripting:**
@@ -26,9 +28,11 @@ Homelab is a centralized, automated repository managing home infrastructure acro
 
 <!-- caveman-begin -->
 ## Caveman Mode
+
 Respond terse like smart caveman. All technical substance stay. Only fluff die.
 
 Rules:
+
 - Drop: articles (a/an/the), filler (just/really/basically), pleasantries, hedging.
 - Fragments OK. Short synonyms. Technical terms exact. Code unchanged.
 - Pattern: [thing] [action] [reason]. [next step].
@@ -45,6 +49,7 @@ Boundaries: code/commits/PRs written normal.
 
 <!-- ponytail-begin -->
 ## Ponytail (Lazy Senior Dev Mode) Guidelines
+
 - **Stop at first rung that holds**:
   1. Need to build at all? (YAGNI)
   2. Already in codebase? Reuse existing helpers/utils/patterns.
@@ -103,7 +108,9 @@ Serena MCP provides Language Server Protocol (LSP) backed semantic coding tools,
 
 <!-- headroom-begin -->
 ## Headroom MCP (Context Window Compression)
+
 Use Headroom (`headroom`) MCP tools to manage context window consumption on large payloads:
+
 - `headroom_compress`: Shrink large tool outputs or raw data.
 - `headroom_retrieve`: Retrieve original content by hash if specific details needed.
 - `headroom_stats`: Monitor headroom cache usage.
@@ -126,43 +133,52 @@ Use `ripwire` CLI (prefixed with `rtk ripwire`) for AST codebase mapping, call g
 
 <!-- ripgrep-guidelines-begin -->
 ## Ripgrep Guidelines
+
 - **Pattern Searching**: Always use `rg` (ripgrep) or `rtk rg` instead of standard `grep` to search text inside files quickly and save token output.
 - **Scope**: Use `-t py` for Python files, `-l` for file listing, keep context small (`-C 1`).
 <!-- ripgrep-guidelines-end -->
 
 <!-- taplo-rules-begin -->
 ## Taplo TOML Rules
+
 - **Format**: Run `rtk taplo fmt` to format TOML files in-place.
 - **Validation**: Run `rtk taplo lint` to validate TOML syntax and schema.
 <!-- taplo-rules-end -->
 
 <!-- uv-rules-begin -->
 ## Python Tooling & Execution with `uv`
+
 When executing Python scripts in this workspace, always use `rtk uv run python <script>` instead of just `python` to ensure the correct virtual environment and dependencies are used. Do not use pip; use `rtk uv add` for managing dependencies. Keep `uv.lock` and `pyproject.toml` synchronized and committed.
 <!-- uv-rules-end -->
 
 <!-- relwatch-rules-begin -->
 ## Relwatch Output Rules
+
 Always pass `--outdated-only --output plain` on `relwatch` (`check`, `notify`, `compose`) to save tokens (prefer `task check:outdated` for LXC + VM batch checks). Drop `--outdated-only` only when user explicitly asks for installed version of up-to-date target(s) or full status; keep `--output plain` (or `--output json` inside `ctx_execute`).
 <!-- relwatch-rules-end -->
 
 ## OpenMediaVault (OMV) Networking
+
 When configuring or modifying network settings on an OpenMediaVault (OMV) system, never edit `/etc/netplan` or `/etc/systemd/network` files directly, as they will be overwritten. Instead, read and update the OMV database using `omv-confdbadm` (e.g., `omv-confdbadm read conf.system.network.interface`). After updating the database, apply the changes by running `omv-salt deploy run systemd-networkd`.
 
 ## Proxmox CLI (`pvectl`)
+
 Global config lives at `~/.config/pvectl/config.toml` (`pve01`, `pve03`, `pve04`, optional `token_id` (in `[defaults]`, `PVECTL_TOKEN_ID`, or per-node `[[nodes]].token_id`) combined with bare UUID secrets from `token_env`/keyring/`token_cmd`, `token_cmd`, `guest_cache_ttl`, and `[aliases]` mapping `<name> = "<node>/<vmid|name>"`). Prefer `pvectl` over raw `ssh root@pve* "pct ..."` or Proxmox MCP polling:
+
 - `pvectl [-n <node>] ls [--type node|lxc|vm] [--status running|stopped] [-o json|plain]` — list nodes (`-n` filters `--type node` to that node), guests, and configured aliases
 - `pvectl [-n <node>] resolve [--type lxc|vm] [--running] [--fuzzy] [--with-ip|--ipv4|--ipv6] <target> [-o json]` — resolve guest owning node, metadata, and primary IP (`--with-ip` defaults to IPv4-only; `--ipv4`/`--ipv6` imply `--with-ip`)
 - `pvectl [-n <node>] exec [--type lxc|vm] [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin] [--running] [--fuzzy] <target> -- <cmd...>` — run command/script inside LXC/VM (`-n <node> exec --type lxc|vm <vmid>` skips guest discovery (`--type lxc` skips API entirely; `--type vm` targets guest agent directly); `--script` stages via stdin with CRLF normalization; `--stream` defaults timeout to `0` unless `-t` is set; `-n` or `[aliases]` disambiguates duplicate names like `homepage`)
 - `pvectl [-n <node>] push [--type lxc|vm] [--mkdir] [-r] [-m 0755] <local>... <target>:<remote>` / `pull [--type lxc|vm] [-r] <target>:<remote> <local>` — copy files/dirs to/from LXC/VM (`-n <node> push|pull --type lxc|vm <vmid>:...` skips guest discovery; resolves QEMU VM SSH host via guest agent directly)
-- `pvectl node <exec [--all] [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin]|push [--all] [--mkdir] [-r]|pull [-r]|usb [node]|pci|services|apt|repo|cert|subscription|net|stats|disks|status|power|dns|hosts|time|journal>` — host commands, transfers, hardware, services, APT, disks, and journal (`journal` strips cursors in table/plain, exposes `start_cursor`/`end_cursor` in JSON, accepts relative `--since`/`--until` durations, and forbids combining `--lastentries`/`--limit` with `--since`/`--until`/`--startcursor`/`--endcursor`; `node` subcommands including `push`/`pull` reject conflicting `-n` + positional/remote node)
-- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|backup|restore|convert|migrate|template|resize|tag|mount|net|stats|pending|move-volume|wait|console|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct backup --wait`, `ct restore --wait`, `ct convert --privileged|--unprivileged`, `ct wait [--status running|stopped] [--ip] [--ready] [--port <N>]...`, `ct rm --purge --force`; `-n <node>` + numeric `<vmid>` skips guest discovery)
-- `pvectl [-n <node>] vm <create|start|stop|shutdown|restart|suspend|resume|reset|status|config|set|clone|backup|restore|migrate|template|resize|tag|disk|net|cloudinit|pci|usb|stats|pending|move-disk|agent|wait|console|rm>` — QEMU VM lifecycle, config, USB/PCI passthrough, and guest agent (`vm wait [--status running|stopped] [--ip] [--ready] [--port <N>]...`; `-n <node>` + numeric `<vmid>` skips guest discovery)
-- `pvectl [-n <node>] cluster <status|resources|log|mapping|backup-schedule|ha|pool|replication|metrics|options|notifications>`, `pvectl [-n <node>] storage <defs|info|scan|content|upload|download|prune-backups|rm|add|update|rm-def>` (requires `--force`/`--yes` unless `--dry-run`), `pvectl tasks [--errors] [status|wait|log|stop]`, `pvectl ceph|firewall|sdn|access` (read-only auto-failover when unpinned; mutating cluster writes require `-n <node>` on mixed cluster/standalone configs like `pxe01` + `pve04`; `--all` multi-cluster/standalone fan-out on `cluster resources`, `cluster log`, `cluster backup-schedule [ls]`, and `storage defs`, mutually exclusive with `-n`; `ceph status|health` reject conflicting `-n` + positional node; pass `-n pve04` for standalone `pve04` on other cluster-scoped commands), `pvectl [-n <node>] snap <ls|create|rollback|del> <target>` (`-n <node>` + numeric `<vmid>` skips guest discovery), `pvectl templates <ls|refresh [--all] [--prune-keep <N>]|upload|prune>`
-- `pvectl [-n <node>] ip [--type lxc|vm] [--ipv6] <target> -o plain` (`-n <node> ip --type lxc <vmid>` skips API; fails fast on stopped guests), `pvectl [-n <node>] logs --since 1h [--service <svc>] [--level warn|err]`, `pvectl wake pve03 --wait`, `pvectl doctor` & `pvectl auth status` (verify API, `token_id`/token sources with exact validation errors, SSH, and `[aliases]`)
+- `pvectl node <exec [--all] [--cwd <dir>] [--env K=V] [--script <path>] [--stream] [--stdin]|push [--all] [--mkdir] [-r]|pull [-r]|usb [node]|pci|services|apt|repo|cert|subscription|net|stats|disks|status|power|dns|hosts|time|journal>` — host commands, transfers, hardware, services, APT, disks, and journal (`journal` supports multi-node fan-out with `--all` or omitting node, requires a single node for `--startcursor`/`--endcursor`, handles PVE 8/9 empty/future-window journal responses cleanly, strips cursors in table/plain, exposes `start_cursor`/`end_cursor` in JSON, accepts `0s`/`now` and relative `--since`/`--until` durations, forbids combining `--lastentries`/`--limit` with `--since`/`--until`/`--startcursor`/`--endcursor`, `--since` with `--startcursor`, or `--until` with `--endcursor`, and rejects `--since > --until` and empty `--startcursor`/`--endcursor`; `node net rm|revert` require `--force`/`--yes`; `node` subcommands including `push`/`pull` reject conflicting `-n` + positional/remote node)
+- `pvectl [-n <node>] ct <create|start|stop|shutdown|restart|status|config|set|clone|export|backup|restore|convert|migrate|template|resize|tag|mount|net|stats|pending|move-volume|wait|console|rm>` — LXC lifecycle (`ct create --pin-dhcp --bootstrap --password-cmd ...`, `ct export`, `ct backup --wait`, `ct restore --wait`, `ct convert --privileged|--unprivileged`, `ct wait [--status running|stopped] [--ip] [--ready] [--port <N>]...`, `ct rm --purge --force`; `ct mount rm`, `ct net rm`, and `ct rm` require `--force`/`--yes`; `-n <node>` + numeric `<vmid>` skips guest discovery)
+- `pvectl [-n <node>] vm <create|start|stop|shutdown|restart|suspend|resume|reset|status|config|set|clone|backup|restore|migrate|template|resize|tag|disk|net|cloudinit|pci|usb|stats|pending|move-disk|agent|wait|console|rm>` — QEMU VM lifecycle, config, USB/PCI passthrough, and guest agent (`vm wait [--status running|stopped] [--ip] [--ready] [--port <N>]...`; `vm reset`, `vm disk rm`, `vm net rm`, `vm pci rm`, `vm usb rm`, and `vm rm` require `--force`/`--yes`; `-n <node>` + numeric `<vmid>` skips guest discovery)
+- `pvectl [-n <node>] cluster <status|resources|log|mapping|backup-schedule|ha|pool|replication|metrics|options|notifications>`, `pvectl [-n <node>] storage <defs|info|scan|content|upload|download|prune-backups|rm|add|update|rm-def>`, `pvectl tasks [--errors] [status|wait|log|stop]`, `pvectl ceph|firewall|sdn|access` (read-only auto-failover when unpinned; mutating cluster writes including `cluster` `mapping|backup-schedule|ha|pool|replication|metrics` `rm` require `-n <node>` on mixed cluster/standalone configs like `pxe01` + `pve04`; `cluster ha rules <ls|add|update|rm>` provides full CRUD on PVE 9+ with `--all` on `ls`, migration guidance between `ha groups` on PVE 8 and `ha rules` on PVE 9+, `-n <node>` required for mutating writes on mixed configs, and `--force`/`--yes` required on `rm`; `--all` multi-cluster/standalone fan-out on `cluster` reads (`status`, `resources`, `log`, `mapping`, `backup-schedule`, `ha`, `pool`, `replication`, `metrics`, `options get`, `notifications`), `access` reads (`users|token|groups|domains|roles|acls ls`), `sdn` reads (`zones|vnets ls`), cluster-scoped `firewall` reads (`rules`, `aliases`, `groups`, `groups rules <group>`, `options get`, `ipset`, `ipset entries <name>`; rejects `-n`, `--scope node`, `--guest`), and `storage defs`, mutually exclusive with `-n`; unpinned `cluster status` warns when standalone/other clusters are omitted; `firewall log [node]` accepts `--limit`, `--start`, and `0s`/`now` or relative `--since`/`--until`, strips Proxmox's empty `"no content"` sentinel as `(none)` / `[]`, and rejects conflicting `-n` + positional node and `--since > --until`; `--force`/`--yes` required on destructive commands: `cluster` `mapping|backup-schedule|ha|ha rules|pool|replication|metrics` `rm`, `firewall` `rules|aliases|groups|groups rules|ipset` `rm` + `ipset rm-entry` (`--force-referenced` separate), `sdn` `zones|vnets` `rm`, `access` `users|roles|groups|token` `rm`, `auth rm`, `storage` `rm|rm-def`, `storage prune-backups` and `templates prune` unless `--dry-run`, `node power reboot|shutdown`, `node disks wipe`, and `ceph pools rm`; `firewall aliases|ipset` only support `--scope cluster` or `--guest` (not `--scope node`); `ceph status|health`, `wake`, `auth set|rm`, and `tasks status|wait|log|stop` reject conflicting `-n` + target node; `wake --check-only` rejects `--force`/`--wait`; pass `-n pve04` for standalone `pve04` on other cluster-scoped commands), `pvectl [-n <node>] snap <ls|create|rollback|del> <target>` (`rollback` and `del` require `--force`/`--yes`; `-n <node>` + numeric `<vmid>` skips guest discovery), `pvectl templates <ls|refresh [--all] [--prune-keep <N>]|upload|prune>` (`prune` requires `--force`/`--yes` unless `--dry-run`)
+- `pvectl [-n <node>] ip [--type lxc|vm] [--ipv6] <target> -o plain` (`-n <node> ip --type lxc <vmid>` skips API; fails fast on stopped guests), `pvectl [-n <node>] logs --since 1h [--until <ts>] [--service <svc>] [--level warn|err]` (`--since`/`--until` accept `0s`/`now` and relative durations, enforce `--since <= --until`, and strip `-- No entries --` sentinel), `pvectl wake pve03 --wait`, `pvectl doctor` & `pvectl auth status` (verify API, `token_id`/token sources with exact validation errors, SSH, and `[aliases]`)
 
 ## LXC Application Updates
+
 When asked to update LXC web applications, run `scripts/lxc_update.py` directly with `rtk` without probing nodes or manual container inspection:
+
 - `drawio`: `rtk uv run python scripts/lxc_update.py drawio [-v <version>]`
 - `localsend`: `rtk uv run python scripts/lxc_update.py localsend`
 - `wallos`: `rtk uv run python scripts/lxc_update.py wallos --node pve03`
@@ -187,12 +203,15 @@ When asked to update LXC web applications, run `scripts/lxc_update.py` directly 
 Version checks use `task check:outdated` or `relwatch check --group apps --outdated-only --output plain` (single app: `relwatch check <app> --output plain`; configured in `.relwatch.toml`). When updating any web app not yet saved, set up its `update.sh`, register its target in `.relwatch.toml`, and persist its details across the 3 layers (Rules in `AGENTS.md` / `.agents/rules/`, Serena memories in `mem:core` / `mem:suggested_commands`, and RTK filters in `.rtk/filters.toml`) to streamline future runs.
 
 ## LXC Webhook & Auto-Update Hooks
+
 To configure automated updates for an LXC application via ChangeDetection and Webhook:
+
 - Scaffold, deploy, and register: `rtk uv run python scripts/lxc_webhook.py scaffold <app> && rtk uv run python scripts/lxc_webhook.py deploy <app> && rtk uv run python scripts/lxc_webhook.py cd-watch <app> --repo <owner/repo>`
 - Skill: `.agents/skills/webhook-add/SKILL.md` (`/webhook add <app> <repo>`).
 
 <!-- sensitive-information-protection-begin -->
 ## Security & Sensitive Data Invariants
+
 - **NEVER commit sensitive data**: Never stage or commit passwords, secrets, API tokens, access keys, private keys, authentication credentials, unencrypted `.env` files, or configuration/settings files containing plain-text secrets.
 - **Use SOPS for Secret Storage**: All secrets must be encrypted with SOPS (`.env.enc`, `secret.txt.enc`). Commit only `.enc` encrypted files and templates (`.env.tmpl`), never unencrypted secrets.
 - **Pre-Commit Verification**: Run `rtk git diff --staged` or `rtk uv run python scripts/check_secrets.py` before committing to verify no plain-text secrets or passwords leak into git.
@@ -203,6 +222,7 @@ To configure automated updates for an LXC application via ChangeDetection and We
 ## RTK Command Guidelines
 
 Prefix shell commands with `rtk` whenever a filter exists to save context tokens:
+
 - **Git Operations**: `rtk git status`, `rtk git diff`, `rtk git log`, `rtk git commit`, `rtk git push`.
 - **GitHub CLI**: `rtk gh issue list | cat`, `rtk gh pr status | cat` (always pipe to `cat` to bypass interactive pagers).
 - **File Inspection**: `rtk ls`, `rtk read`, `rtk tree`, `rtk find`.

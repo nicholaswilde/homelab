@@ -5,6 +5,7 @@ tags:
   - adguardhome
   - traefik
 ---
+
 # :material-sync: PVE Sync
 
 The PVE Sync tool is used to trigger synchronization tasks across Proxmox nodes and verify configuration consistency for AdGuard Home and Traefik.

@@ -5,6 +5,7 @@ tags:
   - proxmox
   - arm64
 ---
+
 # :simple-raspberrypi: Raspberry Pi OS
 
 This page outlines the setup of Raspberry Pi OS for use with Proxmox on a Raspberry Pi 5.
@@ -22,7 +23,7 @@ This page outlines the setup of Raspberry Pi OS for use with Proxmox on a Raspbe
 !!! code "Get the latest image version"
 
     === "arm64"
-    
+
         ```shell
         curl -fsSL https://downloads.raspberrypi.com/raspios_lite_arm64/images/ | grep -Eo '[a-zA-Z0-9_.-]+-[0-9]{4}-[0-9]{2}-[0-9]{2}' | sort -u | tail -n 1
         ```
@@ -34,7 +35,7 @@ This page outlines the setup of Raspberry Pi OS for use with Proxmox on a Raspbe
             ```
 
     === "armhf"
-    
+
         ```shell
         curl -fsSL https://downloads.raspberrypi.com/raspios_lite_armhf/images/ | grep -Eo '[a-zA-Z0-9_.-]+-[0-9]{4}-[0-9]{2}-[0-9]{2}' | sort -u | tail -n 1
         ```
@@ -48,13 +49,13 @@ This page outlines the setup of Raspberry Pi OS for use with Proxmox on a Raspbe
 !!! code "Download image"
 
     === "arm64"
-    
+
         ```shell
         curl -fSLO https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2025-11-24/2025-11-24-raspios-trixie-arm64-lite.img.xz
         ```
 
     === "armhf"
-    
+
         ```shell
         curl -fSLO https://downloads.raspberrypi.com/raspios_lite_armhf/images/raspios_lite_armhf-2025-11-24/2025-11-24-raspios-trixie-armhf-lite.img.xz
         ```
@@ -68,7 +69,7 @@ See [raspios_lite_arm64](https://downloads.raspberrypi.com/raspios_lite_arm64/im
 !!! code "Write image to SD card"
 
     === "arm64"
-    
+
         ```shell
         xzcat 2025-11-24-raspios-trixie-arm64-lite.img.xz | dd /dev/mmcblk0 status=progress
         ```
@@ -76,7 +77,7 @@ See [raspios_lite_arm64](https://downloads.raspberrypi.com/raspios_lite_arm64/im
 !!! code "Mount boot partition"
 
     === "sudo"
-    
+
         ```shell
         (
           [ -d /media/sd ] || mkdir /media/sd
@@ -95,7 +96,7 @@ See [raspios_lite_arm64](https://downloads.raspberrypi.com/raspios_lite_arm64/im
 !!! abstract "/boot/firmware/userconf.txt"
 
     === "Automatic"
-    
+
         ```shell
         echo 'nicholas:' "$(openssl passwd -6)" | sed 's/ //g' | sudo tee -a userconf.txt
         ```
@@ -109,7 +110,7 @@ See [raspios_lite_arm64](https://downloads.raspberrypi.com/raspios_lite_arm64/im
 ### :computer: Enable SSH
 
 !!! abstract "/boot/ssh"
-    
+
     ```shell
     touch ssh
     ```
@@ -121,7 +122,7 @@ You should use the Kernel with 4K pagesize
 !!! abstract "/boot/firmware/config.txt"
 
     === "Manual"
-    
+
         ```shell
         kernel=kernel8.img # to end of line
         ```

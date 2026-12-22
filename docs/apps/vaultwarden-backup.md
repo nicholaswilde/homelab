@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-vaultwarden: vaultwarden-backup
 
 [vaultwarden-backup][1] is an automated setup for SQLite-based Vaultwarden backups.
@@ -57,33 +58,33 @@ general purpose).
 2. A [cron](https://en.wikipedia.org/wiki/Cron) daemon. This is used to run
    backup actions on a scheduled basis.
 
-3. An `sqlite3` binary (https://sqlite.org/cli.html). This is used to back up
+3. An `sqlite3` binary (<https://sqlite.org/cli.html>). This is used to back up
    the SQLite database. This can be installed via the `sqlite3` package on
    Debian/Ubuntu or the `sqlite` package on RHEL/CentOS/Fedora.
 
-4. An `rclone` binary (https://rclone.org/). This is used to copy the backup
+4. An `rclone` binary (<https://rclone.org/>). This is used to copy the backup
    archives to cloud storage. This can be installed via the `rclone` package
    on Debian/Ubuntu and RHEL/CentOS/Fedora ([EPEL](https://fedoraproject.org/wiki/EPEL)
    required for RHEL/CentOS), but as rclone changes more rapidly, it's probably
-   best to just use the latest binary from https://rclone.org/downloads/.
+   best to just use the latest binary from <https://rclone.org/downloads/>.
 
 5. An account at one or more cloud storage services
    [supported](https://rclone.org/overview/) by rclone. If you don't have one
    yet, here are a few cloud storage services that offer a free tier:
 
-   * [Backblaze B2](https://www.backblaze.com/b2/cloud-storage.html) (10 GB)
-   * [Box](https://www.box.com/pricing/individual) (10 GB)
-   * [Cloudflare R2](https://www.cloudflare.com/products/r2/) (10 GB)
-   * [Dropbox](https://www.dropbox.com/basic) (2 GB)
-   * [Google Drive](https://www.google.com/drive/) (15 GB)
-   * [Microsoft OneDrive](https://www.microsoft.com/en-us/microsoft-365/onedrive/online-cloud-storage) (5 GB)
-   * [Oracle Cloud](https://www.oracle.com/cloud/free/) (10 GB)
+    * [Backblaze B2](https://www.backblaze.com/b2/cloud-storage.html) (10 GB)
+    * [Box](https://www.box.com/pricing/individual) (10 GB)
+    * [Cloudflare R2](https://www.cloudflare.com/products/r2/) (10 GB)
+    * [Dropbox](https://www.dropbox.com/basic) (2 GB)
+    * [Google Drive](https://www.google.com/drive/) (15 GB)
+    * [Microsoft OneDrive](https://www.microsoft.com/en-us/microsoft-365/onedrive/online-cloud-storage) (5 GB)
+    * [Oracle Cloud](https://www.oracle.com/cloud/free/) (10 GB)
 
-6. Optionally, a `gpg` (GnuPG 2.x) binary (https://gnupg.org/). This can be
+6. Optionally, a `gpg` (GnuPG 2.x) binary (<https://gnupg.org/>). This can be
    installed via the `gnupg` package on Debian/Ubuntu or the `gnupg2` package
    on RHEL/CentOS/Fedora.
 
-7. Optionally, an `age` binary (https://github.com/FiloSottile/age). This option
+7. Optionally, an `age` binary (<https://github.com/FiloSottile/age>). This option
    requires a [custom version](https://github.com/jjlin/age/tree/passphrase-from-env)
    of the tool that supports reading the passphrase from an environment variable.
 
@@ -92,7 +93,7 @@ general purpose).
 1. Start by cloning this repo to the directory containing your Vaultwarden
    data directory, under the name `backup`. In my setup, it looks like this:
 
-      ```
+      ```text
        /opt/vaultwarden  # Top-level Vaultwarden directory
        ├── backup         # This backup repo
        └── data           # Vaultwarden data directory
@@ -160,7 +161,7 @@ general purpose).
    as SQLite may need to create a `-wal` file for the database if it doesn't
    already exist. If it's unable to do this, the backup will fail with an
    `attempt to write a readonly database` error. (For more details, see
-   https://sqlite.org/wal.html#read_only_databases.)
+   <https://sqlite.org/wal.html#read_only_databases>.)
 
 5. If you use GnuPG 2.1 or later, see the note about `--pinentry-mode loopback`
    in `backup.sh`.
@@ -207,8 +208,8 @@ If everything is working properly, you should see the following:
 
 ## :link: References
 
-- <https://github.com/jjlin/vaultwarden-backup>
-- <https://rclone.org/remote_setup/>
-- <https://rclone.org/drive/>
+* <https://github.com/jjlin/vaultwarden-backup>
+* <https://rclone.org/remote_setup/>
+* <https://rclone.org/drive/>
 
 [1]: <https://github.com/jjlin/vaultwarden-backup>

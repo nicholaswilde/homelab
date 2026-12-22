@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-adguard: AdGuard Home
 
 [AdGuard Home][1] (AGH) is used to filter ads and as my DNS rewites (assign hostnames to IP addresses).
@@ -60,17 +61,17 @@ Syncing between the instances are done using [AdGuard Home Sync][2]
         ```shell
         curl -Lo /etc/systemd/system/AdGuardHome.service https://github.com/nicholaswilde/homelab/raw/refs/heads/main/pve/adguardhome/AdGuardHome.service
         ```
-        
+
     === "Manual"
 
         ```ini
         --8<-- "adguardhome/AdGuardHome.service"
         ```
-    
+
 !!! code "Enable service"
 
     === "Manual"
-    
+
         ```shell
         (
          systemctl enable AdGuardHome.service && \
@@ -136,7 +137,7 @@ To install and enable the timer, run the following task. This will copy the serv
 !!! code ""
 
     === "Task"
-    
+
         ```shell
         task bt:install
         ```
@@ -169,7 +170,7 @@ To uninstall the timer, run the following task:
 !!! code ""
 
     === "Task"
-    
+
         ```shell
         task bt:uninstall
         ```
@@ -184,7 +185,7 @@ To uninstall the timer, run the following task:
           sudo systemctl daemon-reload
         )
         ```
-        
+
 ## :simple-task: Task List
 
 !!! example ""

@@ -2,6 +2,7 @@
 tags:
   - hardware
 ---
+
 # :frame_with_picture: Digital Picture Frame
 
 I have a [NIX Advance 8 Inch USB Digital Photo Frame][1] that does not have wireless communication.
@@ -52,7 +53,7 @@ also allow to write to the SD card wirelessly.
     ```shell
     sudo dmesg
     ```
-    
+
     ```shell title="Output"
     [ 1409.448074] usb 3-1: new SuperSpeed USB device number 3 using xhci_hcd
     [ 1409.468208] usb 3-1: New USB device found, idVendor=0bda, idProduct=0306, bcdDevice= 1.17
@@ -102,12 +103,13 @@ and compressed tarballs.
     ```shell
     ./heic-converter.sh image.heic photo.heic
     ```
+
 !!! example "Convert individual HEIC file to png and extract zip file"
 
     ```shell
     ./heic-converter.sh -f png photo.heic --extract-archives archive.zip
     ```
-    
+
 !!! example "Process all files in directory and delete all HEIC files"
 
     ```shell

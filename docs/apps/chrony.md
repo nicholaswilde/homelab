@@ -289,14 +289,19 @@ Run `chronyc sources -v` to inspect the status of the `PPS` refclock:
 If the PPS source is marked unreachable (`?`) or has `Reach 0`:
 
 1. **Verify Kernel Registration:**
+
     ```bash
     dmesg | grep -i pps
     ```
+
     Ensure a line like `pps pps0: new PPS source pps-gpio.-1` appears. If it registered under `pps1`, update `/etc/chrony/chrony.conf` to use `/dev/pps1`.
+
 2. **Test Raw Hardware Pulses:**
+
     ```bash
     sudo ppstest /dev/pps0
     ```
+
     If `ppstest` times out (`connection timed out`), verify the physical connection to GPIO 4 (Pin 7), confirm the HAT is firmly seated, and ensure the GPS antenna has an unobstructed view of the sky (the receiver only emits PPS once satellite lock is acquired).
 
 ### 2. Diagnosing GPS / NMEA Data Stream
@@ -311,24 +316,31 @@ Run `chronyc sources -v` and examine the `NMEA` entry:
 Run the following checks to isolate GPS connection issues:
 
 1. **Verify Serial Data Stream:**
+
     ```bash
     sudo cat /dev/serial0
     ```
+
     Raw NMEA sentences (e.g., `$GNRMC`, `$GNGGA`) should continuously scroll across the terminal. If blank:
     * Ensure the serial console was disabled in `/boot/cmdline.txt`.
     * Verify `enable_uart=1` and `dtoverlay=disable-bt` are present in `/boot/config.txt`.
+
 2. **Verify `gpsd` Daemon Status:**
+
     ```bash
     sudo systemctl status gpsd
     ```
+
 3. **Inspect Satellite Fix and Signal Quality:**
+
     ```bash
     cgps -s
     ```
+
     Confirm that `Status` indicates **3D FIX** and at least 4 satellites are actively used. If in **NO FIX** or **2D FIX** status, relocate the antenna to a clear window or exterior mounting point.
 
 ## :link: References
 
-- [Raspberry Pi Zero W NTP Node](../hardware/rpi0.md)
-- [UniFi Network Documentation](../hardware/unifi.md)
-- [Chrony Documentation](https://chrony-project.org/doc/4.5/chrony.conf.html)
+* [Raspberry Pi Zero W NTP Node](../hardware/rpi0.md)
+* [UniFi Network Documentation](../hardware/unifi.md)
+* [Chrony Documentation](https://chrony-project.org/doc/4.5/chrony.conf.html)

@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :magnify: ripgrep
 
 [ripgrep][1] is a line-oriented search tool that recursively searches your current directory for a regex pattern.

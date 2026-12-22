@@ -2,7 +2,7 @@
 
 See documentation located [here][1].
 
-```title="Notification URL List"
+```text title="Notification URL List"
 json://localhost:9000/hooks/rebuild-amd64
 json://localhost:9000/hooks/rebuild-arm64
 ```

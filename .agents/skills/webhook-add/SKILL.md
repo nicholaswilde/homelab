@@ -35,8 +35,10 @@ This skill provisions incoming webhook listeners (`adnanh/webhook` on port `9000
 
 5. **Commit and Sync:**
    - Stage and commit generated scaffolding files:
+
      ```shell
      rtk git add lxc/<app_name>/hooks.json lxc/<app_name>/<app_name>-webhook.service lxc/<app_name>/Taskfile.yml
      rtk git commit -m "feat(<app_name>): add webhook listener and update automation"
      ```
+
    - Use `/app sync <app_name>` if container needs local repository changes pulled.

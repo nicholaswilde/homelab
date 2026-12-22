@@ -2,6 +2,7 @@
 tags:
   - tool
 ---
+
 # :cat: bat
 
 [bat][1] is a `cat` clone with syntax highlighting and Git integration.

@@ -4,6 +4,7 @@ tags:
   - proxmox
   - docker
 ---
+
 # ![LogWard](https://github.com/logward-dev.png){ width="32" } LogWard
 
 [LogWard][1] is an open-source, self-hosted log management tool.
@@ -17,13 +18,13 @@ tags:
 !!! code "`homelab/docker/logward`"
 
     === "Task"
-    
+
         ```shell
         task up
         ```
 
     === "Docker Compose"
-    
+
         ```shell
         docker compose up
         ```
@@ -47,6 +48,7 @@ tags:
 To enable automatic log collection from other Docker containers:
 
 1.  **Generate API Key**: Log in to LogWard, go to Project Settings, and create an API Key.
+
 2.  **Update Config**: Add the API key to your `.env` file.
 
     ```ini
@@ -56,7 +58,7 @@ To enable automatic log collection from other Docker containers:
 3.  **Create Config Files**: Ensure the following configuration files exist in your `docker/logward` directory.
 
     ??? abstract "fluent-bit.conf"
-    
+
         ```ini
         # Fluent Bit Configuration for LogWard
 
@@ -136,7 +138,7 @@ To enable automatic log collection from other Docker containers:
         ```
 
     ??? abstract "parsers.conf"
-    
+
         ```ini
         # Fluent Bit Parsers Configuration
 
@@ -158,7 +160,7 @@ To enable automatic log collection from other Docker containers:
         ```
 
     ??? abstract "extract_container_id.lua"
-    
+
         ```lua
         -- Extract container ID from Docker log file path
         -- Path format: /var/lib/docker/containers/<container_id>/<container_id>-json.log
@@ -183,7 +185,7 @@ To enable automatic log collection from other Docker containers:
             return 1, timestamp, record
         end
         ```
-    
+
     ??? abstract "wrap_logs.lua"
 
         ```lua
@@ -198,13 +200,13 @@ To enable automatic log collection from other Docker containers:
     !!! code ""
 
         === "Task"
-        
+
             ```shell
             task up-logging
             ```
-            
+
         === "Docker Compose"
-        
+
             ```shell
             docker compose --profile logging up -d
             ```

@@ -3,16 +3,16 @@
 Fast, secure, efficient backup program.
 
 ## :hammer_and_wrench: Install
-    
+
 === "installer"
 
     === "root"
-    
+
         ```shell
         curl -fsSL https://installer.l.nicholaswilde.io/restic/restic! | bash
         ```
     === "sudo"
-    
+
         ```shell
         curl -fsSL https://installer.l.nicholaswilde.io/restic/restic! | sudo bash
         ```
@@ -56,13 +56,11 @@ restic snapshots
 
 You can restore a backup by noting the snapshot ID you want and running:
 
-
 ```shell
 restic restore --target /tmp/restore-work your-snapshot-ID
 ```
 
 It is a good idea to periodically check your repository’s metadata:
-
 
 ```shell
 restic check

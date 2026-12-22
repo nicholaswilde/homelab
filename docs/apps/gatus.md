@@ -3,6 +3,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :simple-gatus: Gatus
 
 [Gatus][1] is a service health dashboard.
@@ -18,13 +19,13 @@ tags:
 !!! code "`homelab/lxc/gatus`"
 
     === "Task"
-    
+
         ```shell
         task update
         ```
 
     === "Manual"
-    
+
         ```shell
         ./update.sh
         ```

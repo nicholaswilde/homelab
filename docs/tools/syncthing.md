@@ -2,6 +2,7 @@
 tags:
   - tool
 ---
+
 # ![syncthing](https://cdn.jsdelivr.net/gh/selfhst/icons/png/syncthing.png){ width="32" } Syncthing
 
 [Syncthing][1] is used to syncronize my keys across my containers so I don't need to manually copy them over.

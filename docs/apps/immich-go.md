@@ -3,6 +3,7 @@ tags:
   - vm
   - proxmox
 ---
+
 # :simple-immich: Immich-Go
 
 [Immich-Go][1] is an open-source tool designed to streamline uploading large photo collections to your self-hosted Immich
@@ -13,7 +14,7 @@ server.
 !!! code ""
 
     === "installer"
-    
+
         ```shell
         curl -s https://installer.l.nicholaswilde.io/simulot/immich-go! | bash
         ```
@@ -23,7 +24,7 @@ server.
 !!! abstract "~/.bash_exports"
 
     === "Manual"
-    
+
         ```ini
         export API_KEY='key'
         export IMMICH_SERVER='https://server.xyz'

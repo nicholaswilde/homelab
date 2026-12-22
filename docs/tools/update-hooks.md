@@ -5,6 +5,7 @@ tags:
   - lxc
   - proxmox
 ---
+
 # :material-webhook: Automated LXC Update Hooks
 
 This guide explains how automated release updates are architected and configured across homelab LXC web applications using **[webhook][1]** and **[ChangeDetection.io][2]**.

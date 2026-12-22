@@ -3,6 +3,7 @@ tags:
   - tool
   - notifications
 ---
+
 # :mailbox: Apprise
 
 [Apprise][1] is used as a notification app that supports multiple protocols and integrations.

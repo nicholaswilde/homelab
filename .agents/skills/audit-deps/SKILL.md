@@ -27,6 +27,7 @@ relwatch compose docker --output json
 ```
 
 ## How It Works
+
 1. Recursively scans `docker/` (or target `<path>`) for `compose.yaml` / `docker-compose.yml` files, interpolating `.env` variables and applying `[compose]` `ignore_images` / `ignore_paths` from `.relwatch.toml`.
 2. Flags floating tags (`latest`, `stable`, `latest-*`, etc.) and queries Docker Hub / GHCR / Quay OCI registries concurrently with cached Bearer auth and `429`/`5xx` retry backoff.
 3. Compares installed tags against matching upstream SemVer / flavor tags (e.g. `-alpine`, `-s6`, `-pg16`).

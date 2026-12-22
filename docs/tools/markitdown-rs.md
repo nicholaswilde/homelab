@@ -2,6 +2,7 @@
 tags:
  - tool
 ---
+
 # :arrows_counterclockwise: markitdown-rs
 
 [markitdown-rs][1] is a fast, high-performance command-line tool and Rust library for converting various document formats (such as PDF, DOCX, XLSX, PPTX, and more) into Markdown. It is inspired by Microsoft's Python-based `markitdown`.

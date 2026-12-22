@@ -2,6 +2,7 @@
 tags:
   - tool
 ---
+
 # :simple-jinja: minijinja-cli
 
 [minijinja-cli][1] is used as a template engine to help generate documents, such as mkdocs markdown pages or traefik config
